@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Op-amp 互動教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning; calm and exact, like a good lab notebook
+   IDEA a test bench: schematics on white paper beside a bench oscilloscope, colour-coded like scope channels
+   PICTURE a running non-inverting amplifier: live schematic, a balance meter for V+ − V−, a scope with a sweeping cursor
+   COLOUR white paper, graphite bench band; CH1 yellow input, CH2 cyan output, CH3 magenta feedback pin, orange current, red rails
+   TYPE IBM Plex Sans 700 + Noto Sans TC; IBM Plex Mono for readings
+   LAYOUT laptop: title row, bench below (schematic | scope, controls | meter); phone: title, schematic, scope, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1316);--ink:light-dark(#14181c,#e6e9ec);--mut:light-dark(#59626a,#9aa4ad);--line:light-dark(#dfe3e7,#283036);--panel:light-dark(#f3f5f6,#161b1f);--wire:light-dark(#1d2226,#ced5db);--oa:light-dark(#ffffff,#13181c);--in:light-dark(#8f6a00,#f2cd3a);--out:light-dark(#0474a8,#3cc8f2);--neg:light-dark(#b51f77,#f26ab4);--in2:light-dark(#2a7f39,#6edb7f);--cur:light-dark(#b85400,#ffa04a);--red:light-dark(#d1281e,#ff5d52)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans","Noto Sans TC",sans-serif;text-wrap:balance}
+h1{font-size:clamp(36px,5.2vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.15;letter-spacing:-.015em;margin:0 0 20px;font-weight:700}
+h3{font-size:19px;line-height:1.4;margin:30px 0 8px;font-weight:600}
+p{margin:0 0 14px}
+a{color:var(--out)}
+sub{font-size:.72em}
+var{font-style:italic}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin-inline:auto}
+main>section+section{border-top:1px solid var(--line)}
+.hero{color-scheme:dark;--bg:#161b1f;--ink:#eef1f3;--mut:#a7b1ba;--line:#2e383f;--panel:#1d2429;--wire:#d6dde2;--oa:#1b2125;--in:#f2cd3a;--out:#3cc8f2;--neg:#f26ab4;--in2:#6edb7f;--cur:#ffa04a;--red:#ff5d52;background:var(--bg);color:var(--ink)}
+.htop{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:14px 56px;align-items:end;margin-bottom:30px}
+.lede{margin:0;max-width:62ch;color:var(--ink);font-size:17px}
+.hnote{font-size:14px;color:var(--mut);margin:14px 0 0}
+.nav{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.nav .scroll{display:flex;gap:2px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;padding:9px 12px;border-radius:8px;color:var(--mut);text-decoration:none;font-size:15px}
+.nav a:hover{background:var(--panel);color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:start}
+.prose p,.prose li{max-width:68ch}
+.prose ol,.prose ul{padding-left:1.3em;margin:0 0 14px}
+.prose li{margin-bottom:6px}
+.lab{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px 30px;align-items:start}
+.lab>.sch,.lab>.ctls{grid-column:1}
+.lab>.inst,.lab>.side,.lab>.big{grid-column:2}
+.sch svg{display:block;width:100%;height:auto;overflow:visible}
+.inst{background:linear-gradient(#283037,#1b2126);border-radius:14px;padding:10px 10px 6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.3)}
+.scr{position:relative;aspect-ratio:5/4;border-radius:6px;overflow:hidden;background:#0b1014;box-shadow:inset 0 0 0 1px #000}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:2px 16px;padding:8px 4px 4px;font:500 13px/1.5 "IBM Plex Mono","Noto Sans TC",monospace;color:#c3ccd3}
+.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.leg i.d{background:none!important;border-top:3px dashed}
+.ctls{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:6.4em minmax(0,1fr) 5.8em;align-items:center;gap:12px;min-height:46px}
+.row.rs{grid-template-columns:6.4em minmax(0,1fr)}
+.k{font-size:15px;color:var(--mut);line-height:1.3}
+.row output{font:500 15px "IBM Plex Mono","Noto Sans TC",monospace;text-align:right;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:-9px;border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--ink)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--ink)}
+input[type=range]:focus-visible{outline:2px solid var(--out);outline-offset:2px;border-radius:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.btn,.seg button,.tabs button{font:inherit;font-size:15px;line-height:1.2;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover,.seg button:hover,.tabs button:hover{border-color:var(--mut)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg button[aria-pressed=true],.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--out);outline-offset:2px}
+.side{display:grid;gap:16px}
+.mtr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mtr svg{width:196px;flex:none;display:block}
+.mtr .v{font:600 21px/1.25 "IBM Plex Mono",monospace;white-space:nowrap}
+.mtr .s{font-size:14px;color:var(--mut)}
+.mtr .bal{display:inline-block;margin-top:6px;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.mtr .bal.on{border-color:var(--out);color:var(--out)}
+.ma{fill:none;stroke:var(--mut);stroke-width:2}
+.mb{fill:none;stroke:var(--out);stroke-width:8;opacity:.3}
+.mk{stroke:var(--mut);stroke-width:1.6}
+.ml{font:500 13px "IBM Plex Mono",monospace;fill:var(--mut);text-anchor:middle}
+.nd{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;transform-box:view-box;transform-origin:110px 124px}
+.hot .nd{stroke:var(--red)}
+.pv{fill:var(--ink)}
+.rd{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.6em,1fr));gap:10px 18px}
+.rv .k{display:block;font-size:14px}
+.rv b{font:600 19px/1.35 "IBM Plex Mono","Noto Sans TC",monospace;white-space:nowrap}
+.note{grid-column:1/-1;font-size:15.5px;margin:2px 0 0;line-height:1.65}
+.warn{color:var(--red);font-weight:600}
+.okc{color:var(--out);font-weight:600}
+.w{fill:none;stroke:var(--wire);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.ni{stroke:var(--in)}
+.no{stroke:var(--out)}
+.nn{stroke:var(--neg)}
+.n2{stroke:var(--in2)}
+.rl{stroke:var(--red)}
+.oa{fill:var(--oa);stroke:var(--wire);stroke-width:2.4;stroke-linejoin:round}
+.dt{fill:var(--wire)}
+.tm{fill:var(--bg);stroke:var(--wire);stroke-width:2}
+.fl{fill:none;stroke:var(--cur);stroke-width:5;stroke-linecap:round;stroke-dasharray:0 14;opacity:0}
+.gh{opacity:.25}
+.hl{stroke:var(--cur)!important;stroke-width:3.8!important}
+svg text{font-family:"IBM Plex Sans","Noto Sans TC",sans-serif}
+.sch text{font-size:16px;fill:var(--ink)}
+.sch .lb{fill:var(--mut);font-size:15px}
+.sch .pm{font-size:24px;text-anchor:middle;dominant-baseline:central;fill:var(--wire)}
+.sch .tg{font:600 15.5px "IBM Plex Mono","Noto Sans TC",monospace;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.sch .ti{fill:var(--in)}
+.sch .to{fill:var(--out)}
+.sch .tn{fill:var(--neg)}
+.sch .tc{fill:var(--cur)}
+.sch .tr{fill:var(--red)}
+.sch .chip{fill:#1d2226}
+.sch .ct{fill:#f1f3f4;font-size:15px;text-anchor:middle}
+.fig{position:relative;min-height:260px;margin:0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ch text{font:13px "IBM Plex Mono","Noto Sans TC",monospace;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ch .gl{stroke:var(--line);stroke-width:1}
+.ch .cv{fill:none;stroke:var(--out);stroke-width:2.8;stroke-linejoin:round}
+.ch .id{stroke:var(--mut);stroke-width:1.4;stroke-dasharray:5 5}
+.ch .lim{stroke:var(--red);stroke-width:1.6;stroke-dasharray:6 5}
+.ch .lt{fill:var(--red)}
+.ch .op{fill:var(--out);stroke:var(--bg);stroke-width:3}
+.ch .band{fill:var(--out);opacity:.1}
+figcaption{font-size:14.5px;color:var(--mut);margin-top:8px;line-height:1.6}
+.eq{font-size:19px;line-height:1.5;padding:14px 18px;background:var(--panel);border-radius:10px;overflow-x:auto;white-space:nowrap;margin:0 0 16px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;font-size:.92em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}
+.ci{color:var(--in)}
+.co{color:var(--out)}
+.cn{color:var(--neg)}
+.cc{color:var(--cur)}
+.cr{color:var(--red)}
+.keys{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:6px}
+.keys li{display:flex;gap:10px;align-items:center;font-size:15.5px}
+.keys i{flex:none;width:22px;height:4px;border-radius:2px}
+.obar{position:relative;height:42px;background:var(--panel);border-radius:8px;overflow:hidden;margin-top:6px}
+.obar .f{position:absolute;top:8px;bottom:8px;background:var(--out);border-radius:3px}
+.obar .f.sat{background:var(--red)}
+.obar .z{position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:var(--mut)}
+.oscale{display:flex;justify-content:space-between;font:500 13px "IBM Plex Mono",monospace;color:var(--mut);margin-top:4px}
+.big .n{font:600 clamp(40px,6vw,60px)/1.05 "IBM Plex Mono",monospace;white-space:nowrap}
+.bbar{height:14px;background:var(--panel);border-radius:7px;overflow:hidden;margin:12px 0 14px;position:relative}
+.bbar span{position:absolute;left:0;top:0;bottom:0;background:var(--out);border-radius:7px}
+.bbar::after{content:"";position:absolute;left:100%;top:0;bottom:0}
+.say{font-size:16px;line-height:1.65;margin:0;min-height:3.3em}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px;margin-bottom:30px}
+.rule{border:1.5px solid var(--ink);border-radius:14px;padding:22px 24px}
+.rule h3{margin-top:0;font-size:21px}
+.pre{border:1.5px dashed var(--red);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15.5px}
+.solv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"a b" "c b";gap:18px clamp(24px,4vw,56px);align-items:start}
+.sop{grid-area:a}
+.svr{grid-area:b;position:sticky;top:76px}
+#sv-steps{grid-area:c}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.steps li{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.steps li.done{background:var(--panel);border-color:transparent}
+.steps .sq{font-weight:600;margin:0 0 8px}
+.ops{display:grid;gap:8px}
+.op{font:inherit;font-size:15.5px;line-height:1.45;text-align:left;padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.op:hover{border-color:var(--mut)}
+.op.ok{border-color:var(--out);background:color-mix(in srgb,var(--out) 13%,var(--bg))}
+.op.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.fb{font-size:15.5px;margin:10px 0 0;line-height:1.6}
+.fb.ok{color:var(--ink)}
+.fb.no{color:var(--red)}
+.fb:empty{display:none}
+.stepsfoot{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 24px}
+.tp{display:grid;gap:30px}
+.tp[hidden]{display:none}
+.jit{display:grid;gap:8px;margin-top:14px}
+.scn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.scn span{color:var(--mut);font-size:15px;margin-right:4px}
+.jr{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:15px}
+.jr .t{height:12px;background:var(--panel);border-radius:6px;position:relative;overflow:hidden}
+.jr .t span{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--mut)}
+.jr .t.g span{background:var(--out)}
+.jr .t::after{content:"";position:absolute;left:66.667%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);opacity:.55}
+.jr b{font:600 15px "IBM Plex Mono",monospace;text-align:right;white-space:nowrap}
+details{border:1px solid var(--line);border-radius:14px;padding:0 20px;margin-top:30px}
+details[open]{padding-bottom:22px}
+summary{cursor:pointer;font-weight:600;font-size:18px;padding:16px 0;min-height:44px}
+.qz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:20px}
+.q{border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.q h3{margin:0 0 6px;font-size:17px;color:var(--mut)}
+.q.solved{border-color:var(--out)}
+.qs{font-weight:600;margin:0 0 20px}
+.scroll{overflow-x:auto}
+pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:14.5px}
+td.m{font-family:"IBM Plex Mono","Noto Sans TC",monospace;font-size:15px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:34px}
+.check{padding-left:1.3em;margin:0}
+.check li{margin-bottom:8px}
+footer{font-size:14.5px;color:var(--mut);border-top:1px solid var(--line)}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+@media(max-width:880px){.two,.cols{grid-template-columns:minmax(0,1fr)}.htop{grid-template-columns:minmax(0,1fr)}.solv{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "c"}.svr{position:static}}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.lab>*{grid-column:1!important}}
+@media(max-width:600px){.sch .tg{font-size:19px}.sch .lb{font-size:18px}.row{grid-template-columns:4.6em minmax(0,1fr) 5.4em;gap:8px}.row.rs{grid-template-columns:4.6em minmax(0,1fr)}table{font-size:13.5px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left;flex:none;max-width:40%}.jr{grid-template-columns:5.5em minmax(0,1fr) 6.6em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band">
+<div class="wrap">
+  <div class="htop">
+    <h1>Op-amp<br>互動教學</h1>
+    <p class="lede">這顆三角形能把訊號精準放大任何倍數，但它其實只會做一件笨事：把 V+ 和 V− 的差放大約十萬倍。把輸出接回 V− 之後，它會不停修正輸出，直到兩個輸入幾乎一樣，倍率從此只由兩顆電阻決定。下面的電路正在跑；往下讀，花 40 分鐘看懂畫面上的每一個數字。</p>
+  </div>
+  <div class="lab" id="hero">
+    <div class="sch"></div>
+    <div class="inst"><div class="scr"><canvas aria-label="示波器：輸入、輸出與 V− 的波形"></canvas></div><div class="leg"><span><i style="background:#f5d10a"></i>CH1 Vin</span><span><i style="background:#2fc8f4"></i>CH2 Vout</span><span><i class="d" style="color:#f45db6"></i>CH3 V−</span></div></div>
+    <div class="ctls"></div>
+    <div class="side"><div class="mtr"></div><div class="rd"></div></div>
+  </div>
+  <p class="hnote">模擬條件：開迴路增益 A = 100,000、電源 ±12 V、1 kHz 正弦波；動畫把時間放慢約四千倍。橘色點點是電流。</p>
+</div>
+</header>
+
+<nav class="nav" aria-label="章節"><div class="scroll">
+  <a href="#parts">元件</a><a href="#open">開迴路</a><a href="#feedback">負回授</a><a href="#rules">黃金法則</a><a href="#toolbox">電路工具箱</a><a href="#limits">現實限制</a><a href="#positive">正回授</a><a href="#quiz">小測驗</a><a href="#cheat">速查表</a>
+</div></nav>
+
+<main>
+
+<section id="parts" class="band"><div class="wrap">
+  <h2>它只看兩個輸入的差</h2>
+  <div class="two">
+    <div class="prose">
+      <p>Op-amp 是一顆積體電路，真正在做事的腳有五隻：兩個輸入 <b class="ci">V+</b>（非反相輸入）和 <b class="cn">V−</b>（反相輸入）、一個輸出 <b class="co">Vout</b>，以及兩隻電源腳 <b class="cr">+Vcc、−Vcc</b>。電路圖常把電源腳省略，但它們永遠在：輸出的每一分能量都來自電源，不是來自輸入。</p>
+      <p>它的行為只有一行：</p>
+      <p class="eq"><var class="co">V<sub>out</sub></var> = <var>A</var> × (<var class="ci">V<sub>+</sub></var> − <var class="cn">V<sub>−</sub></var>)，但不能超出電源</p>
+      <p><var>A</var> 叫開迴路增益（就是放大倍率；「開迴路」指沒有回授），大約 10<sup>5</sup> 到 10<sup>6</sup>。前半部先假設輸出可以碰到電源（±12 V 供電就在 ±12 V 之間），真實元件的限制留到<a href="#limits">「現實限制」</a>那一節。</p>
+      <p>「+」「−」不是電源正負極，也不代表只能接正或負電壓。兩隻腳都可以接任何電壓，op-amp 只在乎誰比較大、大多少：V+ 比 V− 高，輸出往正走；V− 比較高，輸出往負走。</p>
+      <h3>心智模型：只盯天平指針的水閥工</h3>
+      <p>想像一個力氣很大、反應很快、但完全不思考的工人。他眼前有一座天平，左盤是 V+，右盤是 V−；手上握著通往 ±12 V 兩座水庫的水閥。指針往 + 偏，他就把輸出往上開；往 − 偏，就往下關。他不在乎兩邊是否相等，只看指針。全站每個電路旁都有這座天平：刻度是對數的，中間一小段是 µV，往外才是 mV 和 V。</p>
+      <h3>全站的顏色</h3>
+      <ul class="keys">
+        <li><i style="background:var(--in)"></i>黃色：輸入訊號（示波器 CH1）</li>
+        <li><i style="background:var(--out)"></i>青色：輸出（CH2）</li>
+        <li><i style="background:var(--neg)"></i>洋紅：被回授的那隻輸入腳，通常是 V−（CH3）</li>
+        <li><i style="background:var(--cur)"></i>橘色：電流，點點流動的方向就是電流方向</li>
+        <li><i style="background:var(--red)"></i>紅色：電源軌，輸出不可能超過它</li>
+      </ul>
+    </div>
+    <div>
+      <figure class="sch" style="margin:0">
+        <svg viewBox="0 0 470 250" role="img" aria-label="op-amp 符號：V+、V− 兩個輸入，Vout 輸出，上下兩隻電源腳">
+          <polygon class="oa" points="170,60 170,200 310,130"/>
+          <text class="pm" x="186" y="95">+</text><text class="pm" x="186" y="165">−</text>
+          <polyline class="w ni" points="110,95 170,95"/><circle class="tm" cx="106" cy="95" r="4.6"/>
+          <polyline class="w nn" points="110,165 170,165"/><circle class="tm" cx="106" cy="165" r="4.6"/>
+          <polyline class="w no" points="310,130 380,130"/><circle class="tm" cx="384" cy="130" r="4.6"/>
+          <polyline class="w rl" points="240,95 240,36"/><polyline class="w rl" points="240,165 240,224"/>
+          <text class="tg ti" x="94" y="100" text-anchor="end">V+</text><text class="lb" x="94" y="122" text-anchor="end">非反相輸入</text>
+          <text class="tg tn" x="94" y="170" text-anchor="end">V−</text><text class="lb" x="94" y="192" text-anchor="end">反相輸入</text>
+          <text class="tg to" x="396" y="135">Vout</text>
+          <text class="tg tr" x="250" y="42">+Vcc</text><text class="lb" x="250" y="62">例如 +12 V</text>
+          <text class="tg tr" x="250" y="230">−Vcc</text><text class="lb" x="250" y="208">例如 −12 V</text>
+        </svg>
+        <figcaption>電路圖上的 op-amp。電源腳常常不畫，但輸出的電流全部從這裡來。</figcaption>
+      </figure>
+      <figure class="sch" style="margin:26px 0 0">
+        <svg viewBox="-34 0 418 214" role="img" aria-label="8 腳雙 op-amp 的腳位">
+          <rect class="chip" x="108" y="18" width="140" height="178" rx="6"/>
+          <path d="M168 18a10 10 0 0 0 20 0" fill="var(--bg)"/>
+          <circle cx="124" cy="36" r="4" fill="#6b747b"/>
+          <g fill="#9aa3aa"><rect x="92" y="38" width="16" height="12" rx="2"/><rect x="92" y="78" width="16" height="12" rx="2"/><rect x="92" y="118" width="16" height="12" rx="2"/><rect x="92" y="158" width="16" height="12" rx="2"/><rect x="248" y="38" width="16" height="12" rx="2"/><rect x="248" y="78" width="16" height="12" rx="2"/><rect x="248" y="118" width="16" height="12" rx="2"/><rect x="248" y="158" width="16" height="12" rx="2"/></g>
+          <text class="ct" x="178" y="104">雙 op-amp</text><text class="ct" x="178" y="126" style="font-size:13px;fill:#aeb6bc">8 腳 DIP</text>
+          <text class="tg to" x="86" y="49" text-anchor="end">1 OUT A</text>
+          <text class="tg tn" x="86" y="89" text-anchor="end">2 IN− A</text>
+          <text class="tg ti" x="86" y="129" text-anchor="end">3 IN+ A</text>
+          <text class="tg tr" x="86" y="169" text-anchor="end">4 −Vcc/GND</text>
+          <text class="tg tr" x="270" y="49">8 +Vcc</text>
+          <text class="tg to" x="270" y="89">7 OUT B</text>
+          <text class="tg tn" x="270" y="129">6 IN− B</text>
+          <text class="tg ti" x="270" y="169">5 IN+ B</text>
+        </svg>
+        <figcaption>麵包板上最常見的是 8 腳雙 op-amp：LM358、TL072、MCP6002 都用這個腳位，兩組 op-amp 共用電源腳。</figcaption>
+      </figure>
+    </div>
+  </div>
+</div></section>
+
+<section id="open" class="band"><div class="wrap">
+  <h2>直接拿來用？差 0.1 mV 就撞到電源</h2>
+  <div class="two">
+    <div class="prose">
+      <p>先什麼都不回授，V+、V− 各接一個電壓，這叫<b>開迴路</b>。A = 100,000 時，輸出要從 −12 V 走到 +12 V，輸入差只需要 ±120 µV。你手上任何電壓的雜訊、電阻的溫度漂移都比這大，所以開迴路的 op-amp 幾乎永遠貼在某一邊的電源上。</p>
+      <p>試試看：先按「讓 V+ = V−」，再按幾下「V+ +10 µV」。每按一下，輸出跳 1 V；按到第 12 下就碰到電源軌。</p>
+      <div class="ctls">
+        <div class="row"><label class="k" for="o-vp">V+</label><input type="range" id="o-vp" min="-1" max="1" step="0.001" value="0.5"><output id="o-vp-o"></output></div>
+        <div class="row"><label class="k" for="o-vn">V−</label><input type="range" id="o-vn" min="-1" max="1" step="0.001" value="0.499"><output id="o-vn-o"></output></div>
+        <div class="seg" id="o-nudge" style="margin:6px 0 10px"><button type="button" class="btn" data-n="-1e-5">V+ −10 µV</button><button type="button" class="btn" data-n="1e-5">V+ +10 µV</button><button type="button" class="btn" data-n="eq">讓 V+ = V−</button></div>
+      </div>
+      <div class="obar" id="o-bar"><span class="f"></span><span class="z"></span></div>
+      <div class="oscale"><span>−12 V</span><span>Vout <b id="o-vo"></b></span><span>+12 V</span></div>
+      <p class="say" id="o-say" style="margin:12px 0 14px"></p>
+      <p>這其實就是<b>比較器</b>：V+ &gt; V− 輸出高，V+ &lt; V− 輸出低。<a href="#positive">「正回授」</a>那一節會回來用它。要拿它當放大器，得先把 A 這頭巨獸關進籠子。</p>
+    </div>
+    <div>
+      <div class="mtr" id="o-m"></div>
+      <div class="seg" id="o-z" style="margin:18px 0 8px"><button type="button" data-v="0" aria-pressed="true">橫軸用 V</button><button type="button" data-v="1" aria-pressed="false">放大到 µV</button></div>
+      <figure><div class="fig ch" style="min-height:270px"><svg id="o-tc" role="img" aria-label="轉移曲線：Vout 對 V+ − V−"></svg></div>
+      <figcaption>轉移曲線：橫軸是 V+ − V−，縱軸是 Vout，青點是現在的狀態。用 V 當刻度時線性區比一個像素還窄，看起來是一道垂直懸崖；放大一萬倍，才看得到那條從 −120 µV 到 +120 µV 的斜線。它確實是線性放大器，只是線性區窄得像針尖。</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section id="feedback" class="band"><div class="wrap">
+  <h2>把輸出接回 V−，它就自己找到平衡</h2>
+  <div class="two" style="margin-bottom:34px">
+    <div class="prose">
+      <p>現在用一條導線把輸出接回 V−。通電瞬間輸出是 0 V、V+ 是 3 V，天平往 + 偏，水閥工把輸出往上推。輸出一上升，V− 跟著上升，差值變小；差值一變小，他推的速度也跟著變慢。等到 V− 追上 V+，差值只剩幾十 µV，輸出就停在 3 V。</p>
+      <p>這就是<b>負回授</b>：輸出的變化會反過來縮小造成它的那個差值。注意輸出不是瞬間跳到 A × 差值，而是「追」過去的：天平歪得越多，水閥轉得越快；天平歸零，水閥就停在原地。這個追趕的速度有上限，<a href="#limits">「現實限制」</a>裡的頻寬和迴轉率都從這裡來。</p>
+      <ul>
+        <li><b>只接回一半</b>：用兩顆 10 kΩ 分壓，V− 只看到輸出的一半。要讓 V− 追上 3 V，輸出得推到 6 V。放大兩倍，就是這樣「騙」出來的。</li>
+        <li><b>接到 V+（接錯）</b>：輸出往哪邊走，差值就往那邊變大，越推越遠，一路撞上電源軌。這叫正回授，<a href="#positive">「正回授」</a>那一節會用到它。</li>
+      </ul>
+    </div>
+    <div class="lab" id="slow" style="grid-template-columns:minmax(0,1fr)">
+      <div class="sch"></div>
+      <div class="inst" style="grid-column:1"><div class="scr" style="aspect-ratio:2/1"><canvas aria-label="慢動作示波器"></canvas></div><div class="leg"><span><i style="background:#f5d10a"></i>CH1 Vin</span><span><i class="d" style="color:#f45db6"></i>CH3 回授腳</span><span><i style="background:#2fc8f4"></i>CH2 Vout</span></div></div>
+      <div class="ctls" style="grid-column:1">
+        <div class="row rs"><span class="k">回授方式</span><div class="seg" id="slow-m"><button type="button" data-v="wire" aria-pressed="true">直接接回 V−</button><button type="button" data-v="div" aria-pressed="false">只接回一半</button><button type="button" data-v="pos" aria-pressed="false">接到 V+（接錯）</button></div></div>
+        <div class="row"><label class="k" for="slow-v">Vin</label><input type="range" id="slow-v" min="-5" max="5" step="0.1" value="3"><output id="slow-v-o"></output></div>
+        <div class="row rs"><span class="k">控制</span><div class="seg"><button type="button" class="btn" id="slow-r">重新通電</button><button type="button" class="btn" id="slow-p">播放</button></div></div>
+      </div>
+      <div class="side" style="grid-column:1"><div class="mtr"></div><p class="say" id="slow-say"></p></div>
+    </div>
+  </div>
+
+  <h3 style="font-size:24px;margin-top:10px">A 越大，倍率越不在乎 A</h3>
+  <div class="two">
+    <div class="prose">
+      <p>把剛才的故事寫成代數。設回授網路把輸出的 β 倍送回 V−（直接接回 β = 1，接回一半 β = 1/2）。V+ 接輸入，所以：</p>
+      <p class="eq"><var class="co">V<sub>out</sub></var> = <var>A</var>(<var class="ci">V<sub>in</sub></var> − β<var class="co">V<sub>out</sub></var>) &nbsp;⟹&nbsp; <span class="fr"><span><var class="co">V<sub>out</sub></var></span><span><var class="ci">V<sub>in</sub></var></span></span> = <span class="fr"><span><var>A</var></span><span>1 + <var>A</var>β</span></span> ≈ <span class="fr"><span>1</span><span>β</span></span></p>
+      <p>當 Aβ 遠大於 1，分母的 1 可以忽略，倍率只剩 1/β，也就是只剩電阻的比例。拉右邊的滑桿：A 從 10 升到 1,000,000，倍率很快就黏在 1/β 上不動了。</p>
+      <p>這是 op-amp 設計的核心交易：用一個又大又不準的 A，換一個只靠電阻決定、又準又穩的倍率。A 會隨溫度、批次差好幾倍，但按下「讓 A 亂飄」就會看到，閉迴路倍率幾乎紋風不動。</p>
+      <p>天平上殘留的差值是 Vout / A：輸出 2 V、A = 100,000 時是 20 µV。這就是為什麼錶頭幾乎指在正中央，卻永遠不是剛好零。</p>
+    </div>
+    <div>
+      <div class="ctls">
+        <div class="row"><label class="k" for="a-x">開迴路 A</label><input type="range" id="a-x" min="0" max="6" step="0.05" value="5"><output id="a-x-o"></output></div>
+        <div class="row rs"><span class="k">回授比例 β</span><div class="seg" id="a-b"><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="0.5" aria-pressed="true">1/2</button><button type="button" data-v="0.1" aria-pressed="false">1/10</button></div></div>
+      </div>
+      <figure style="margin:10px 0 0"><div class="fig ch" style="min-height:240px"><svg id="a-ch" role="img" aria-label="閉迴路倍率隨 A 增加而收斂到 1/β"></svg></div>
+      <figcaption>橫軸是 A（對數刻度），縱軸是閉迴路倍率；虛線是理想值 1/β。</figcaption></figure>
+      <div class="rd" id="a-rd" style="margin-top:14px"></div>
+      <div class="jit">
+        <div class="jr"><span>A 的變化</span><div class="t"><span id="j-a"></span></div><b id="j-av">0 %</b></div>
+        <div class="jr"><span>倍率的變化</span><div class="t g"><span id="j-g"></span></div><b id="j-gv">0 %</b></div>
+        <div><button type="button" class="btn" id="a-j">讓 A 亂飄 ±50%</button></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="rules" class="band"><div class="wrap">
+  <h2>兩條黃金法則，和它們失效的時候</h2>
+  <div class="rules">
+    <div class="rule">
+      <h3>法則 1：輸入腳不吃電流</h3>
+      <p>流進 V+、V− 的電流是零。真實元件是 pA 到 nA 等級，配上 kΩ 級的電阻可以忽略。這一條<b>幾乎總是成立</b>：不管有沒有負回授，輸出撞軌了也一樣；只有兩腳壓差極大、或輸入超出電源範圍時才例外。</p>
+    </div>
+    <div class="rule">
+      <h3>法則 2：V+ = V−（虛短路）</h3>
+      <p>兩隻腳電壓相同，中間卻沒有電流：像兩座一樣高、但沒有橋相連的平台。這不是 op-amp 天生的性質，是負回授把它困在平衡點的結果。</p>
+      <div class="pre"><b class="cr">只在這兩個前提下成立</b>：① 有負回授（輸出經由元件接回 V−）；② 輸出沒有撞到電源軌、也沒有被電流限制。開迴路、正回授、撞軌時，它都不成立。</div>
+    </div>
+  </div>
+  <div class="solv">
+    <div class="prose sop">
+      <h3 style="margin-top:0">解任何 op-amp 電路的四步</h3>
+      <ol>
+        <li>確認有負回授：從 Vout 出發，順著電阻或導線能走回 V− 就是負回授（只走回 V+ 則是正回授）。</li>
+        <li>用法則 1、2 寫出 V+ 和 V− 的電壓。</li>
+        <li>在 V− 節點用歐姆定律：流進來的電流，必須全部從另一條路流出去，不能流進 op-amp。</li>
+        <li>解出 Vout，最後檢查有沒有超出電源軌。超出就代表法則 2 失效：Vout 卡在電源軌上，V− 也會脫離 V+，得用一般的電阻分壓重算。</li>
+      </ol>
+      <p>這題不給公式，照四步走一次。每個錯誤選項都對應一個常見的誤解，選錯會告訴你卡在哪裡。</p>
+    </div>
+    <ol class="steps" id="sv-steps"></ol>
+    <div class="svr">
+      <div class="sch" id="sv-sch"></div>
+      <p class="note" id="sv-end" style="margin:10px 0 12px"></p>
+      <div class="stepsfoot"><button type="button" class="btn" id="sv-reset">從頭再做一次</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="toolbox" class="band"><div class="wrap">
+  <h2>五個電路，全都用同一套推理解開</h2>
+  <p class="prose" style="max-width:68ch">每個電路都能直接拖滑桿，示波器和天平錶頭會即時更新。推導全部只用兩條黃金法則和歐姆定律，不用背公式。</p>
+  <div class="tabs" role="tablist" aria-label="電路">
+    <button type="button" role="tab" id="tb-buf" aria-controls="p-buf" aria-selected="true">隨耦器</button>
+    <button type="button" role="tab" id="tb-non" aria-controls="p-non" aria-selected="false">非反相放大器</button>
+    <button type="button" role="tab" id="tb-inv" aria-controls="p-inv" aria-selected="false">反相放大器</button>
+    <button type="button" role="tab" id="tb-sum" aria-controls="p-sum" aria-selected="false">加法器</button>
+    <button type="button" role="tab" id="tb-dif" aria-controls="p-dif" aria-selected="false">差動放大器</button>
+  </div>
+
+  <div class="tp" id="p-buf" role="tabpanel" aria-labelledby="tb-buf">
+    <div class="lab" id="t-buf">
+      <div class="sch"></div>
+      <div class="big"><div class="k">負載 RL 上的電壓</div><div class="n" id="b-v"></div><div class="bbar"><span id="b-bar"></span></div><p class="say" id="b-say"></p></div>
+      <div class="ctls">
+        <div class="row rs"><span class="k">中間</span><div class="seg" data-k="buf"><button type="button" data-v="n" aria-pressed="true">直接接負載</button><button type="button" data-v="y" aria-pressed="false">插入隨耦器</button></div></div>
+        <div class="row rs"><span class="k">負載</span><div class="seg" data-k="load"><button type="button" data-v="n" aria-pressed="false">不接</button><button type="button" data-v="y" aria-pressed="true">接上</button></div></div>
+        <div class="row"><label class="k" for="b-rl">RL</label><input type="range" id="b-rl" min="0" max="48" step="1" value="12"><output id="b-rl-o"></output></div>
+      </div>
+      <div class="side"><div class="rd" id="b-rd"></div></div>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <p class="eq"><var class="co">V<sub>out</sub></var> = <var class="ci">V<sub>in</sub></var></p>
+        <p>倍率 1，看起來什麼都沒做。它的用處是<b>隔離</b>：左邊的分壓器（或任何串著大電阻、等效內阻很高的感測器）沒有力氣推動負載，一接上 1 kΩ，5 V 就掉到 0.83 V。插入隨耦器後，分壓器只需要面對一個不吃電流的 V+，推動負載的電流改由 op-amp 從電源拿。</p>
+      </div>
+      <div class="prose">
+        <h3 style="margin-top:0">用黃金法則推一次</h3>
+        <ol><li>輸出用導線接回 V−，所以 V− = Vout。</li><li>法則 2：V− = V+，因此 Vout = V+ = 5 V。</li><li>法則 1：V+ 不吃電流，分壓器沒有被拉低。</li></ol>
+        <p>再把 RL 調到 100 Ω：op-amp 也有極限，輸出電流超過約 20 mA 就推不動了。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="p-non" role="tabpanel" aria-labelledby="tb-non" hidden>
+    <div class="lab" id="t-non">
+      <div class="sch"></div>
+      <div class="inst"><div class="scr"><canvas aria-label="非反相放大器示波器"></canvas></div><div class="leg"><span><i style="background:#f5d10a"></i>CH1 Vin</span><span><i style="background:#2fc8f4"></i>CH2 Vout</span><span><i class="d" style="color:#f45db6"></i>CH3 V−</span></div></div>
+      <div class="ctls"></div>
+      <div class="side"><div class="mtr"></div><div class="rd"></div></div>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <p class="eq"><var class="co">V<sub>out</sub></var> = (1 + <span class="fr"><span><var>R</var><sub>f</sub></span><span><var>R</var><sub>g</sub></span></span>) <var class="ci">V<sub>in</sub></var></p>
+        <p>訊號接在 V+，訊號源幾乎不被抽電流（輸入阻抗極高）；倍率最小是 1，輸出和輸入同相。</p>
+        <p>預設的振幅已經讓輸出撞到 ±12 V。注意被削平的那段時間，洋紅虛線 V− 離開了黃色的 Vin：負回授失去控制，法則 2 失效，天平錶頭也跟著翻紅。再把 Rf、Rg 都調到 100 Ω：倍率仍是 2、輸出峰值 5 V，但光是回授網路就要 5 V ÷ 200 Ω = 25 mA，超過約 20 mA 的上限，波形被壓扁。</p>
+      </div>
+      <div class="prose">
+        <h3 style="margin-top:0">用黃金法則推一次</h3>
+        <ol><li>法則 2：V− = V+ = Vin。</li><li>Rg 兩端是 Vin 到 0 V，電流 Vin / Rg 往下流到地。</li><li>法則 1：這個電流不能來自 V− 腳，只能來自 Rf，所以 Rf 上的壓降是 (Vin / Rg) × Rf。</li><li>Vout = Vin + (Vin / Rg) × Rf = (1 + Rf / Rg) Vin。</li></ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="p-inv" role="tabpanel" aria-labelledby="tb-inv" hidden>
+    <div class="lab" id="t-inv">
+      <div class="sch"></div>
+      <div class="inst"><div class="scr"><canvas aria-label="反相放大器示波器"></canvas></div><div class="leg"><span><i style="background:#f5d10a"></i>CH1 Vin</span><span><i style="background:#2fc8f4"></i>CH2 Vout</span><span><i class="d" style="color:#f45db6"></i>CH3 V−</span></div></div>
+      <div class="ctls"></div>
+      <div class="side"><div class="mtr"></div><div class="rd"></div></div>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <p class="eq"><var class="co">V<sub>out</sub></var> = −<span class="fr"><span><var>R</var><sub>f</sub></span><span><var>R</var><sub>in</sub></span></span> <var class="ci">V<sub>in</sub></var></p>
+        <p><b>虛接地</b>：負回授會讓 op-amp 調整輸出，透過 Rf 把 V− 帶到和接地的 V+ 一樣高（0 V）。它是 0 V，卻沒有真的接地，輸入腳也不吃電流，所以從 Rin 流進來的電流只能全部轉彎流過 Rf。看橘色點點：它們穿過 V− 節點，沒有一顆流進 op-amp。</p>
+        <p>訊號源看到的是一顆接到 0 V 的 Rin，所以<b>輸入阻抗就是 Rin</b>，會從訊號源抽電流。這和非反相放大器很不一樣，<a href="#quiz">小測驗</a>第 5 題會考。</p>
+      </div>
+      <div class="prose">
+        <h3 style="margin-top:0">用黃金法則推一次</h3>
+        <ol><li>V+ 接地，法則 2：V− = 0 V。</li><li>Rin 的電流 = Vin / Rin，流進 V− 節點。</li><li>法則 1：電流不能進 op-amp，全部穿過 Rf 流向輸出。</li><li>Rf 左端是 0 V，右端比它低 (Vin / Rin) × Rf，所以 Vout = −(Rf / Rin) Vin。</li></ol>
+        <p>沒有負電源時，反相放大器輸出不了負電壓。<a href="#limits">「現實限制」</a>那一節示範怎麼在 5 V 單電源下救回來。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="p-sum" role="tabpanel" aria-labelledby="tb-sum" hidden>
+    <div class="lab" id="t-sum">
+      <div class="sch"></div>
+      <div class="inst"><div class="scr"><canvas aria-label="加法器示波器"></canvas></div><div class="leg"><span><i style="background:#f5d10a"></i>CH1 V1</span><span><i style="background:#6ee07a"></i>CH4 V2</span><span><i style="background:#2fc8f4"></i>CH2 Vout</span></div></div>
+      <div class="ctls"></div>
+      <div class="side"><div class="mtr"></div><div class="rd"></div></div>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <p class="eq"><var class="co">V<sub>out</sub></var> = −<var>R</var><sub>f</sub> ( <span class="fr"><span><var class="ci">V<sub>1</sub></var></span><span><var>R</var><sub>1</sub></span></span> + <span class="fr"><span><var>V</var><sub>2</sub></span><span><var>R</var><sub>2</sub></span></span> )</p>
+        <p>混音器就是這樣把好幾個聲道混在一起。這裡 V2 用直流，你會看到它把整個波形上下平移；三顆電阻都相等時，輸出就是 −(V1 + V2)。</p>
+      </div>
+      <div class="prose">
+        <h3 style="margin-top:0">用黃金法則推一次</h3>
+        <ol><li>V− 是虛接地，每個輸入各自看到一顆接到 0 V 的電阻：I1 = V1 / R1、I2 = V2 / R2，互不干擾。</li><li>兩股電流在 V− 匯合，全部流過 Rf。</li><li>Vout = 0 − Rf (I1 + I2)。</li></ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="p-dif" role="tabpanel" aria-labelledby="tb-dif" hidden>
+    <div class="lab" id="t-dif">
+      <div class="sch"></div>
+      <div class="inst"><div class="scr"><canvas aria-label="差動放大器示波器"></canvas></div><div class="leg"><span><i style="background:#f5d10a"></i>CH1 V1</span><span><i style="background:#6ee07a"></i>CH4 V2</span><span><i style="background:#2fc8f4"></i>CH2 Vout</span></div></div>
+      <div class="ctls"></div>
+      <div class="side"><div class="mtr"></div><div class="rd"></div></div>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <p class="eq"><var class="co">V<sub>out</sub></var> = <span class="fr"><span><var>R</var><sub>2</sub></span><span><var>R</var><sub>1</sub></span></span> (<var>V</var><sub>2</sub> − <var class="ci">V<sub>1</sub></var>)，前提 <span class="fr"><span><var>R</var><sub>4</sub></span><span><var>R</var><sub>3</sub></span></span> = <span class="fr"><span><var>R</var><sub>2</sub></span><span><var>R</var><sub>1</sub></span></span></p>
+        <p>感測器的訊號走兩條線，環境雜訊（例如 60 Hz 市電）通常同時把兩條線一起往上推，這叫<b>共模</b>雜訊。兩組電阻比例相同時，它經兩條路徑對輸出的拉扯剛好一正一負、大小相等，彼此抵銷；只有兩端的電壓差會留下來被放大。</p>
+        <p>拉「R4 誤差」：差 1% 就有雜訊漏出來。這就是精密量測要用匹配好的電阻排，或直接用整合好的儀表放大器的原因。</p>
+      </div>
+      <div class="prose">
+        <h3 style="margin-top:0">用黃金法則推一次</h3>
+        <ol><li>V+ 只由 V2 分壓決定：V+ = V2 × R4 / (R3 + R4)。</li><li>法則 2：V− = V+。</li><li>V− 節點：(V1 − V−) / R1 = (V− − Vout) / R2，解出 Vout = V+(1 + R2 / R1) − V1 × R2 / R1。</li><li>R4 / R3 = R2 / R1 時化簡成 (R2 / R1)(V2 − V1)。</li></ol>
+      </div>
+    </div>
+  </div>
+
+  <details id="ig-d">
+    <summary>進階：把回授電阻換成電容，就是積分器</summary>
+    <div class="lab" id="t-ig" style="margin-top:6px">
+      <div class="sch"></div>
+      <div class="inst"><div class="scr"><canvas aria-label="積分器示波器"></canvas></div><div class="leg"><span><i style="background:#f5d10a"></i>CH1 Vin（方波）</span><span><i style="background:#2fc8f4"></i>CH2 Vout</span></div></div>
+      <div class="ctls"></div>
+      <div class="side"><div class="rd"></div></div>
+    </div>
+    <div class="two" style="margin-top:24px">
+      <div class="prose">
+        <p class="eq"><var class="co">V<sub>out</sub></var> = −<span class="fr"><span>1</span><span><var>RC</var></span></span> ∫ <var class="ci">V<sub>in</sub></var> d<var>t</var></p>
+        <p>V− 是虛接地，所以 Vin / R 這股電流全部灌進電容。電容像一個水桶，定電流灌進去，水位（電容兩端的壓差）就以固定速度增加；左端固定在 0 V，輸出只好往下掉。所以輸出以固定斜率 Vin / (RC) 移動，方波進、三角波出，而且帶負號：輸入為正時，輸出往下走。</p>
+      </div>
+      <div class="prose">
+        <p>真實電路一定要在電容旁並聯一顆電阻 Rp。直流下電容是斷路，負回授等於消失，任何一點直流偏差（訊號本身的、或 op-amp 的偏移電壓）都會被一直累積，直到撞軌。把 Rp 拿掉、再把直流偏差調大看看。加了 Rp 之後，只有高於 1 / (2π Rp C) 的頻率它才像積分器。</p>
+      </div>
+    </div>
+  </details>
+</div></section>
+
+<section id="limits" class="band"><div class="wrap">
+  <h2>真實的 op-amp 會撞上三堵牆</h2>
+
+  <h3 style="font-size:23px;margin-top:0">第一堵：電源軌，以及只有 5 V 的時候</h3>
+  <div class="two" style="margin-bottom:22px">
+    <div class="prose">
+      <p>到目前為止我們假設輸出可以碰到電源。一般的 op-amp（TL072、LM741）輸出離電源還差約 1.5 V；標示 <b>rail-to-rail output（RRO，軌對軌輸出）</b>的型號（例如 MCP6002）可以貼到幾十 mV 以內，但也不是完全碰到。</p>
+      <p>大部分人手上只有 USB 的 5 V 或 Arduino，沒有負電源。反相放大器在單電源下，輸入的正半週會讓輸出想變成負電壓，整個半週就被切平。解法是把「零點」墊高：用兩顆相等的電阻把 V+ 偏壓在 Vcc/2 = 2.5 V，輸入串一顆電容擋住直流，輸出就以 2.5 V 為中心上下擺動。</p>
+      <p>預設就是最常見的錯誤：5 V 單電源、V+ 接地、一般型 op-amp。依序試：按「偏壓到 Vcc/2」→ 再換成「軌對軌」→ 最後切到「±12 V」對照。你會看到為什麼 5 V 電路幾乎都得用軌對軌型號。</p>
+    </div>
+    <div class="lab" id="ss" style="grid-template-columns:minmax(0,1fr)">
+      <div class="sch"></div>
+      <div class="inst" style="grid-column:1"><div class="scr" style="aspect-ratio:16/10"><canvas aria-label="單電源示波器"></canvas></div><div class="leg"><span><i style="background:#f5d10a"></i>CH1 Vin</span><span><i style="background:#2fc8f4"></i>CH2 Vout</span><span><i class="d" style="color:#f45db6"></i>CH3 V−</span><span><i class="d" style="color:#ff4f45"></i>電源軌</span></div></div>
+      <div class="ctls" style="grid-column:1"></div>
+      <div class="side" style="grid-column:1"><div class="rd"></div></div>
+    </div>
+  </div>
+
+  <h3 style="font-size:23px">第二堵：速度。頻寬和迴轉率是兩件事</h3>
+  <div class="two" style="margin-bottom:10px">
+    <div class="prose">
+      <p><b>增益頻寬積 GBW</b>：A 會隨頻率下降，所以「倍率 × 頻寬」大約是常數。GBW = 1 MHz 的 op-amp 接成 10 倍，頻寬約 100 kHz；接成 100 倍只剩 10 kHz。超過頻寬時正弦波還是正弦波，只是變小、相位落後。</p>
+      <p class="eq">頻寬 ≈ <span class="fr"><span>GBW</span><span>1 + <var>R</var><sub>f</sub>/<var>R</var><sub>g</sub></span></span></p>
+      <p>嚴格說要除的是 1 + Rf/Rg（叫雜訊增益）。非反相放大器的倍率剛好就是它；反相放大器接成 −1 倍時，雜訊增益是 2，頻寬只有 GBW/2。</p>
+      <p><b>迴轉率 SR</b>：輸出每微秒最多能變化幾伏，也就是水閥工轉動水閥的速度上限。正弦波最陡處的斜率是 2πf × Vp，超過 SR 就跟不上：先在過零處被拉直，嚴重時整個變成三角波。振幅越大越容易撞到，所以<b>小訊號看頻寬，大訊號還要看迴轉率</b>。</p>
+    </div>
+    <div class="lab" id="spd" style="grid-template-columns:minmax(0,1fr)">
+      <div class="scn" id="spd-sc" style="grid-column:1"><span>一鍵情境</span><button type="button" class="btn" data-s="bw">小訊號撞頻寬</button><button type="button" class="btn" data-s="sr">大訊號撞迴轉率</button><button type="button" class="btn" data-s="fast">換高速 TL072</button></div>
+      <div class="ctls" style="grid-column:1"></div>
+      <div class="inst" style="grid-column:1"><div class="scr" style="aspect-ratio:16/10"><canvas aria-label="速度限制示波器"></canvas></div><div class="leg"><span><i class="d" style="color:#f5d10a"></i>CH1 Vin × 倍率（理想輸出）</span><span><i style="background:#2fc8f4"></i>CH2 Vout</span></div></div>
+      <figure style="margin:0;grid-column:1"><div class="fig ch" style="min-height:230px"><svg id="spd-fr" role="img" aria-label="倍率對頻率，以及迴轉率限制"></svg></div><figcaption>青線是小訊號的倍率對頻率（橫軸對數刻度、縱軸線性倍率）；紅色虛線是這個振幅下迴轉率開始不夠的頻率；青點是示波器上實際量到的倍率。</figcaption></figure>
+      <div class="side" style="grid-column:1"><div class="rd"></div></div>
+    </div>
+  </div>
+
+  <h3 style="font-size:23px">第三堵：輸出電流，以及電阻該選多大</h3>
+  <div class="prose">
+    <p>一般 op-amp 的輸出電流大約 20 到 40 mA 就會被限住（本頁用 20 mA）。回授電阻太小，例如 100 Ω，光是回授網路就吃掉大部分電流；電阻太大（MΩ 級），雜訊、輸入偏置電流造成的誤差和寄生電容開始作怪。初學從 <b>1 kΩ 到 100 kΩ</b> 之間選，幾乎不會出錯。工具箱的隨耦器和非反相放大器都能把電流限制玩出來。</p>
+  </div>
+  <details>
+    <summary>更多真實世界的細節</summary>
+    <div class="prose">
+      <p><b>輸入偏移電壓 Vos</b>：即使 V+ = V−，輸出也像兩腳之間有幾 mV 的差。它會乘上雜訊增益出現在輸出：100 倍放大、Vos = 2 mV，輸出就偏 0.2 V。精密電路要選低 Vos（µV 級）的型號，或用電容做交流耦合。</p>
+      <p><b>輸入偏置電流</b>：CMOS、JFET 輸入是 pA 級，雙極性電晶體輸入是 nA 級。流過 MΩ 級的電阻就會變成可觀的電壓誤差。</p>
+      <p><b>輸入共模範圍</b>：輸入電壓也有範圍。有些型號（例如 TL072）輸入太接近負電源時，輸出會突然反相。單電源設計要選輸入範圍包含地的型號。</p>
+      <p><b>電容性負載</b>：直接推長導線或大電容，輸出可能振盪。在輸出串幾十 Ω 的電阻是常見解法。</p>
+      <p><b>去耦（旁路）電容</b>：每顆晶片的電源腳旁邊放一顆 0.1 µF 電容到地，越近越好。</p>
+      <p><b>沒用到的那一組</b>：雙 op-amp 的另一組不要空著，接成隨耦器，V+ 接電源中點（雙電源接地、單電源接 Vcc/2），避免它自己亂振盪、耗電。</p>
+    </div>
+  </details>
+</div></section>
+
+<section id="positive" class="band"><div class="wrap">
+  <h2>接到 V+：從放大器變成開關</h2>
+  <div class="two">
+    <div class="prose">
+      <p>把回授接到 V+，輸出的任何變化都會讓差值更大，於是輸出只剩兩種狀態：貼著正電源，或貼著負電源。這正好拿來做判斷，也就是<b>比較器</b>。</p>
+      <p>單純的比較器怕雜訊：輸入在門檻附近抖動時，輸出跟著瘋狂翻轉。<b>施密特觸發器</b>用 R1、R2 把一小部分輸出送回 V+，讓門檻跟著輸出移動：輸出為高時門檻在 +V<sub>T</sub>，輸出為低時在 −V<sub>T</sub>。訊號跨過一道門檻後，雜訊只要沒大到跨過兩道門檻的間距，輸出就鎖住不動。</p>
+      <p class="eq">V<sub>T</sub> = ±V<sub>sat</sub> × <span class="fr"><span><var>R</var><sub>1</sub></span><span><var>R</var><sub>1</sub> + <var>R</var><sub>2</sub></span></span></p>
+      <p>洋紅虛線就是 V+，也就是那道會跳動的門檻。先切到「單純比較器」看輸出亂抖，再切回來；把 R1 調大，門檻間距超過輸入振幅時，輸出就再也不翻轉了。</p>
+      <p>實務上要做比較器，請用專用的比較器 IC（例如 LM393）：一般 op-amp 從飽和恢復很慢，有些型號的兩個輸入腳之間還有保護二極體，大壓差時會吃電流。</p>
+    </div>
+    <div class="lab" id="sm" style="grid-template-columns:minmax(0,1fr)">
+      <div class="sch"></div>
+      <div class="inst" style="grid-column:1"><div class="scr" style="aspect-ratio:16/10"><canvas aria-label="施密特觸發器示波器"></canvas></div><div class="leg"><span><i style="background:#f5d10a"></i>CH1 Vin（含雜訊）</span><span><i class="d" style="color:#f45db6"></i>CH3 V+（門檻）</span><span><i style="background:#2fc8f4"></i>CH2 Vout</span></div></div>
+      <div class="ctls" style="grid-column:1"></div>
+      <div class="side" style="grid-column:1"><div class="rd"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="quiz" class="band"><div class="wrap">
+  <h2>七題，測出你是真懂還是背公式</h2>
+  <p class="qs" id="qz-s">點選答案；答錯會告訴你是哪個觀念卡住了，可以再選一次。</p>
+  <div class="qz" id="qz"></div>
+</div></section>
+
+<section id="cheat" class="band"><div class="wrap">
+  <h2>速查表</h2>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>電路</th><th>輸出</th><th>輸入阻抗</th><th>記住</th></tr></thead>
+    <tbody>
+      <tr><td>隨耦器</td><td class="m">Vout = Vin</td><td>極高</td><td>隔離高內阻訊號源和負載</td></tr>
+      <tr><td>非反相放大器</td><td class="m">(1 + Rf/Rg) Vin</td><td>極高</td><td>倍率 ≥ 1，不反相</td></tr>
+      <tr><td>反相放大器</td><td class="m">−(Rf/Rin) Vin</td><td>Rin</td><td>V− 是虛接地；單電源要偏壓</td></tr>
+      <tr><td>加法器</td><td class="m">−Rf (V1/R1 + V2/R2)</td><td>R1、R2</td><td>各輸入互不干擾</td></tr>
+      <tr><td>差動放大器</td><td class="m">(R2/R1)(V2 − V1)</td><td>V2 端 R3 + R4；V1 端為 R1（V2 接地時），兩端不對稱</td><td>要 R4/R3 = R2/R1</td></tr>
+      <tr><td>積分器</td><td class="m">−(1/RC)∫Vin dt</td><td>R</td><td>電容旁並聯 Rp 防漂移</td></tr>
+      <tr><td>施密特觸發器</td><td class="m">±Vsat</td><td>極高</td><td>門檻 ±Vsat · R1/(R1 + R2)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">常見入門型號</h3>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>型號</th><th>電源</th><th>軌對軌</th><th>GBW</th><th>SR</th></tr></thead>
+        <tbody>
+          <tr><td>LM358</td><td class="m">3–32 V</td><td>否，輸出下緣可到 0 V 附近</td><td class="m">約 0.7 MHz</td><td class="m">0.3 V/µs</td></tr>
+          <tr><td>MCP6002</td><td class="m">1.8–6 V</td><td>輸入輸出都是</td><td class="m">1 MHz</td><td class="m">0.6 V/µs</td></tr>
+          <tr><td>TL072</td><td class="m">±5–±15 V</td><td>否</td><td class="m">3 MHz</td><td class="m">13 V/µs</td></tr>
+          <tr><td>NE5532</td><td class="m">±5–±15 V</td><td>否</td><td class="m">10 MHz</td><td class="m">9 V/µs</td></tr>
+          <tr><td>LM741</td><td class="m">±10–±15 V</td><td>否</td><td class="m">1 MHz</td><td class="m">0.5 V/µs</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="font-size:14.5px;color:var(--mut);margin-top:10px">典型值，實際以 datasheet 為準。LM358 適合單電源低速；MCP6002 適合 5 V、3.3 V 和 Arduino；TL072、NE5532 是雙電源音訊常客；LM741 是課本經典，新設計很少用。</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">麵包板防雷清單</h3>
+      <ol class="check">
+        <li>先接電源、再接訊號；每顆晶片電源腳旁放 0.1 µF 電容到地。</li>
+        <li>電阻先在 1 kΩ 到 100 kΩ 之間選。</li>
+        <li>確認是負回授：輸出接回的是 V−。</li>
+        <li>5 V 單電源選軌對軌型號，參考點偏壓到 Vcc/2。</li>
+        <li>沒用到的 op-amp 接成隨耦器，V+ 接電源中點（雙電源接地、單電源接 Vcc/2）。</li>
+        <li>量不到東西時，先量 V+ 和 V−：相等代表回授在工作；不相等就是撞軌、限流或接錯了。</li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+</main>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <p style="margin:0">本教學與 Google Antigravity（agy）討論後製作：章節順序、誤解清單、練習題和物理細節都經過雙方檢查。所有模擬都是簡化模型，元件規格為典型值。</p>
+</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const A=1e5,RAIL=12,IMAX=0.020;
+const SC={y:'#f5d10a',c:'#2fc8f4',m:'#f45db6',g:'#6ee07a',r:'#ff4f45'};
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+const E12=[10,12,15,18,22,27,33,39,47,56,68,82];
+const eR=i=>E12[i%12]*10**(1+Math.floor(i/12));
+const iR=r=>{let b=0,d=1e9;for(let i=0;i<=48;i++){const q=Math.abs(Math.log(eR(i)/r));if(q<d){d=q;b=i}}return b};
+const n2=n=>n<10?String(+n.toFixed(1)):String(Math.round(n));
+const fR=r=>r>=1e6?n2(r/1e6)+' MΩ':r>=1e3?n2(r/1e3)+' kΩ':Math.round(r)+' Ω';
+const fx=(v,u)=>{const a=Math.abs(v);if(a<1e-10)return '0 '+u;const s=v<0?'−':'+';const p=a>=.9995?[1,'']:a>=.9995e-3?[1e-3,'m']:a>=.9995e-6?[1e-6,'µ']:[1e-9,'n'];const x=a/p[0];return s+(x>=99.95?x.toFixed(0):x>=9.995?x.toFixed(1):x.toFixed(2))+' '+p[1]+u};
+const fV=v=>fx(v,'V'),fI=i=>fx(Math.abs(i),'A').replace('+','');
+const p3=x=>String(+x.toPrecision(3));
+const fHz=f=>f>=1e6?p3(f/1e6)+' MHz':f>=1e3?p3(f/1e3)+' kHz':p3(f)+' Hz';
+const fT=s=>s>=1?p3(s)+' s':s>=1e-3?p3(s*1e3)+' ms':p3(s*1e6)+' µs';
+const T=(id,s)=>{const e=document.getElementById(id);if(e)e.textContent=s};
+const rv=(k,v,c='')=>`<div class="rv"><span class="k">${k}</span><b class="${c}">${v}</b></div>`;
+
+/* op-amp solver: V+ = a0 + a1·Vo, V− = b0 + b1·Vo, Iout = g·Vo + h */
+const solve=(m,lo=-RAIL,hi=RAIL)=>{let L=lo,H=hi,tl='rail',th='rail';
+  if(m.g>0){const vh=(IMAX-m.h)/m.g,vl=(-IMAX-m.h)/m.g;if(vh<H){H=vh;th='cur'}if(vl>L){L=vl;tl='cur'}}
+  let vo=A*(m.a0-m.b0)/(1+A*(m.b1-m.a1)),sat='';
+  if(vo>H){vo=H;sat=th}else if(vo<L){vo=L;sat=tl}
+  return {vo,vp:m.a0+m.a1*vo,vn:m.b0+m.b1*vo,sat,i:m.g*vo+m.h}};
+const M={
+  non:(p,v)=>({a0:v,a1:0,b0:0,b1:p.rg/(p.rf+p.rg),g:1/(p.rf+p.rg),h:0}),
+  inv:(p,v,ref=0)=>{const s=p.ri+p.rf;return{a0:ref,a1:0,b0:v*p.rf/s+0,b1:p.ri/s,g:1/s,h:-v/s}},
+  sum:(p,v1,v2)=>{const G=1/p.r1+1/p.r2+1/p.rf,b0=(v1/p.r1+v2/p.r2)/G,b1=1/p.rf/G;return{a0:0,a1:0,b0,b1,g:(1-b1)/p.rf,h:-b0/p.rf}},
+  dif:(p,v1,v2)=>{const b0=v1*p.r2/(p.r1+p.r2),b1=p.r1/(p.r1+p.r2);return{a0:v2*p.r4/(p.r3+p.r4),a1:0,b0,b1,g:(1-b1)/p.r2,h:-b0/p.r2}}
+};
+/* inverting with a reference on V+: the feedback node also sits on that reference through Rin's far end when AC-coupled */
+
+/* schematic pieces */
+const pt=a=>a.map(p=>p.map(n=>+n.toFixed(1)).join(',')).join(' ');
+const w=(a,c='')=>`<polyline class="w ${c}" points="${pt(a)}"/>`;
+const res=(x1,y1,x2,y2,c='')=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,b=Math.min(46,L-8),s=(L-b)/2,a=[[x1,y1],[x1+ux*s,y1+uy*s]];for(let i=1;i<=6;i++){const t=s+b*(i-.5)/6,o=i%2?7:-7;a.push([x1+ux*t-uy*o,y1+uy*t+ux*o])}a.push([x1+ux*(s+b),y1+uy*(s+b)],[x2,y2]);return `<polyline class="w ${c}" points="${pt(a)}"/>`};
+const gnd=(x,y)=>`<path class="w" d="M${x} ${y}v9M${x-13} ${y+9}h26M${x-8} ${y+14.5}h16M${x-3.5} ${y+20}h7"/>`;
+const oa=(x,y,top='−')=>`<polygon class="oa" points="${x-45},${y-50} ${x-45},${y+50} ${x+48},${y}"/><text class="pm" x="${x-32}" y="${y-24}">${top}</text><text class="pm" x="${x-32}" y="${y+24}">${top=='−'?'+':'−'}</text>`;
+const src=(x,y)=>`<circle class="w ni" cx="${x}" cy="${y}" r="17"/><path class="w ni" d="M${x-9} ${y}q4.5 -11 9 0t9 0"/>`;
+const bat=(x,y,c='ni')=>`<circle class="w ${c}" cx="${x}" cy="${y}" r="17"/><text class="pm" x="${x}" y="${y-7}" style="font-size:17px">+</text><text class="pm" x="${x}" y="${y+7}" style="font-size:17px">−</text>`;
+const dot=(x,y)=>`<circle class="dt" cx="${x}" cy="${y}" r="3.6"/>`;
+const term=(x,y)=>`<circle class="tm" cx="${x}" cy="${y}" r="4.6"/>`;
+const tx=(x,y,s,c='lb',a='middle',id='')=>`<text${id?` id="${id}"`:''} class="${c}" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+const flow=(id,a)=>`<polyline class="fl" id="${id}" points="${pt(a)}"/>`;
+const svgO=(vb,al)=>`<svg viewBox="${vb}" role="img" aria-label="${al}">`;
+
+/* source → top pin; feedback network → bottom pin */
+const loop=o=>{const p=o.p,dv=o.fb=='div';let s=svgO('0 0 520 326',o.al);
+  s+=(o.dc?bat(70,196):src(70,196))+w([[70,213],[70,262]])+gnd(70,262)+tx(44,201,'Vin','lb','end');
+  s+=o.rs?w([[70,179],[70,116],[108,116]],'ni')+res(108,116,212,116,'k-rs')+w([[212,116],[255,116]],'ni')+tx(160,146,'47 kΩ')+tx(70,314,'Vin = 1.5 V','tg ti'):w([[70,179],[70,116],[255,116]],'ni');
+  s+=oa(300,140,o.top)+w([[348,140],[478,140]],'no k-out')+term(482,140)+tx(482,166,'Vout');
+  if(dv)s+=w([[255,164],[215,164],[215,238],[245,238]],'nn k-vn')+res(245,238,385,238,'k-rf')+w([[385,238],[420,238],[420,140]],'no k-out')+res(215,238,215,300,'k-rg')+gnd(215,300)+dot(215,238)+dot(420,140)+tx(315,222,o.n[0],'lb','middle',p+'-l0')+tx(230,290,o.n[1],'lb','start',p+'-l1')+flow(p+'-f',[[420,140],[420,238],[215,238],[215,300]])+tx(330,266,'','tg tc','middle',p+'-t4');
+  else if(o.fb=='wire')s+=w([[255,164],[215,164],[215,238],[420,238],[420,140]],'no k-out')+dot(420,140);
+  else s+=w([[255,164],[215,164],[215,200]])+gnd(215,200);
+  return s+tx(162,102,'','tg ti','middle',p+'-t1')+tx(205,200,'','tg tn','end',p+'-t2')+tx(440,124,'','tg to','middle',p+'-t3')+'</svg>'};
+
+const inv=o=>{const p=o.p;let s=svgO('0 0 520 266','反相放大器電路圖');
+  s+=src(60,200)+w([[60,217],[60,232]])+gnd(60,232)+tx(34,205,'Vin','lb','end');
+  s+=o.cap?w([[60,183],[60,126],[74,126]],'ni')+`<path class="w ni" d="M74 114v24M82 114v24"/>`+tx(78,104,'C')+w([[82,126],[100,126]],'ni')+res(100,126,200,126):w([[60,183],[60,126],[92,126]],'ni')+res(92,126,200,126);
+  s+=w([[200,126],[255,126]],'nn')+w([[215,126],[215,58],[250,58]],'nn')+dot(215,126)+res(250,58,380,58)+w([[380,58],[420,58],[420,150]],'no')+oa(300,150,'−')+w([[348,150],[478,150]],'no')+dot(420,150)+term(482,150)+tx(482,176,'Vout');
+  s+=o.bias?w([[255,174],[232,174],[232,196]])+bat(232,213,'')+w([[232,230],[232,234]])+gnd(232,234)+tx(256,222,o.vref,'lb','start'):w([[255,174],[232,174],[232,200]])+gnd(232,200);
+  return s+tx(150,154,o.n[0],'lb','middle',p+'-l0')+tx(315,42,o.n[1],'lb','middle',p+'-l1')+flow(p+'-f',[[60,183],[60,126],[215,126],[215,58],[420,58],[420,150]])+tx(84,210,'','tg ti','start',p+'-t1')+tx(205,102,'','tg tn','end',p+'-t2')+tx(430,138,'','tg to','start',p+'-t3')+tx(318,88,'','tg tc','middle',p+'-t4')+'</svg>'};
+
+const sum=o=>{const p=o.p;let s=svgO('0 0 520 240','加法器電路圖');
+  s+=term(40,96)+w([[44,96],[78,96]],'ni')+res(78,96,188,96)+w([[188,96],[215,96]],'nn')+tx(30,101,'V1','lb','end');
+  s+=term(40,176)+w([[44,176],[78,176]],'n2')+res(78,176,188,176)+w([[188,176],[215,176]],'nn')+tx(30,181,'V2','lb','end');
+  s+=w([[215,176],[215,40],[250,40]],'nn')+w([[215,126],[255,126]],'nn')+dot(215,96)+dot(215,126)+res(250,40,380,40)+w([[380,40],[420,40],[420,150]],'no')+oa(300,150,'−')+w([[348,150],[478,150]],'no')+dot(420,150)+term(482,150)+tx(482,176,'Vout')+w([[255,174],[236,174],[236,196]])+gnd(236,196);
+  return s+tx(133,124,'','lb','middle',p+'-l0')+tx(133,204,'','lb','middle',p+'-l1')+tx(315,24,'','lb','middle',p+'-l2')+flow(p+'-f1',[[44,96],[215,96]])+flow(p+'-f2',[[44,176],[215,176]])+flow(p+'-f3',[[215,126],[215,40],[420,40],[420,150]])+tx(430,138,'','tg to','start',p+'-t3')+'</svg>'};
+
+const dif=o=>{const p=o.p;let s=svgO('0 0 520 300','差動放大器電路圖');
+  s+=term(40,126)+w([[44,126],[78,126]],'ni')+res(78,126,188,126)+w([[188,126],[255,126]],'nn')+dot(215,126)+tx(30,131,'V1','lb','end');
+  s+=w([[215,126],[215,50],[250,50]],'nn')+res(250,50,380,50)+w([[380,50],[420,50],[420,150]],'no')+oa(300,150,'−')+w([[348,150],[478,150]],'no')+dot(420,150)+term(482,150)+tx(482,176,'Vout');
+  s+=term(40,214)+w([[44,214],[78,214]],'n2')+res(78,214,188,214)+w([[188,214],[226,214],[226,174],[255,174]])+dot(226,214)+res(226,214,226,272)+gnd(226,272)+tx(30,219,'V2','lb','end');
+  return s+tx(133,152,'','lb','middle',p+'-l0')+tx(315,34,'','lb','middle',p+'-l1')+tx(133,240,'','lb','middle',p+'-l2')+tx(242,250,'','lb','start',p+'-l3')+flow(p+'-f',[[215,126],[215,50],[420,50],[420,150]])+tx(430,138,'','tg to','start',p+'-t3')+'</svg>'};
+
+const bufS=S=>{const b=S.buf=='y',on=S.load=='y',nc=b?'no':'ni';let s=svgO('0 0 520 250','分壓器、隨耦器與負載');
+  s+=bat(40,150)+w([[40,167],[40,192]])+gnd(40,192)+tx(64,156,'10 V','lb','start');
+  s+=w([[40,133],[40,80],[62,80]],'ni')+res(62,80,152,80)+w([[152,80],[176,80]],'ni')+res(176,80,176,180)+gnd(176,180)+dot(176,80)+tx(107,64,'R1 10 kΩ')+tx(164,136,'R2 10 kΩ','lb','end');
+  s+=b?w([[176,80],[255,80]],'ni')+oa(300,104,'+')+w([[348,104],[428,104]],'no')+w([[392,104],[392,160],[232,160],[232,128],[255,128]],'no')+dot(392,104):`<g class="gh">${oa(300,104,'+')}</g>`+w([[176,80],[176,36],[428,36],[428,104]],'ni');
+  s+=on?w([[428,104],[428,140]],nc):w([[428,104],[428,112]],nc)+`<circle class="tm" cx="428" cy="114" r="3"/><path class="w" d="M428 132L443 117"/>`+w([[428,132],[428,140]]);
+  return s+res(428,140,428,200)+gnd(428,200)+tx(442,168,'RL '+fR(S.rl),'lb','start','b-lrl')+tx(186,68,'','tg ti','start','b-td')+tx(442,194,'','tg to','start','b-tl')+'</svg>'};
+
+const integ=o=>{const p=o.p;let s=svgO('0 0 520 246','積分器電路圖');
+  s+=term(40,146)+w([[44,146],[78,146]],'ni')+res(78,146,188,146)+w([[188,146],[255,146]],'nn')+dot(215,146)+tx(30,151,'Vin','lb','end');
+  s+=w([[215,146],[215,84],[291,84]],'nn')+`<path class="w" d="M291 70v28M301 70v28"/>`+w([[301,84],[420,84],[420,170]],'no')+tx(296,118,'C 10 nF');
+  if(o.rp)s+=w([[215,84],[215,36],[250,36]],'nn')+res(250,36,380,36)+w([[380,36],[420,36],[420,84]],'no')+dot(215,84)+dot(420,84)+tx(315,20,'','lb','middle',p+'-l2');
+  s+=oa(300,170,'−')+w([[348,170],[478,170]],'no')+dot(420,170)+term(482,170)+tx(482,196,'Vout')+w([[255,194],[236,194],[236,214]])+gnd(236,214);
+  return s+tx(133,172,'','lb','middle',p+'-l0')+tx(430,158,'','tg to','start',p+'-t3')+'</svg>'};
+
+/* oscilloscope */
+const scope=(cv,o)=>{const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const dp=Math.min(2,devicePixelRatio||1),pw=Math.round(W*dp),ph=Math.round(H*dp);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+  const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.fillStyle='#0b1014';x.fillRect(0,0,W,H);
+  const gx=W/10,gy=H/8,mid=o.mid||0;x.lineWidth=1;x.strokeStyle='rgba(150,180,200,.14)';x.beginPath();
+  for(let i=1;i<10;i++){x.moveTo(i*gx,0);x.lineTo(i*gx,H)}for(let j=1;j<8;j++){x.moveTo(0,j*gy);x.lineTo(W,j*gy)}x.stroke();
+  x.strokeStyle='rgba(150,180,200,.34)';x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.moveTo(W/2,0);x.lineTo(W/2,H);
+  for(let i=1;i<50;i++){x.moveTo(i*W/50,H/2-3);x.lineTo(i*W/50,H/2+3)}for(let j=1;j<40;j++){x.moveTo(W/2-3,j*H/40);x.lineTo(W/2+3,j*H/40)}x.stroke();
+  let m=0;o.tr.forEach(t=>{for(const v of t.d)if(isFinite(v))m=Math.max(m,Math.abs(v-mid))});(o.lines||[]).forEach(l=>m=Math.max(m,Math.abs(l.v-mid)));if(o.fit)(o.rails||[]).forEach(v=>m=Math.max(m,Math.abs(v-mid)));
+  const vd=o.vdiv||[.05,.1,.2,.5,1,2,4,5,10].find(s=>s*4>=m*1.06)||10,Y=v=>H/2-(v-mid)/vd*gy;
+  x.font='500 13px "IBM Plex Mono", monospace';
+  (o.rails||[]).forEach(v=>{const y=Y(v);if(y<-1||y>H+1)return;x.strokeStyle=SC.r;x.setLineDash([7,5]);x.lineWidth=1.4;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();x.setLineDash([]);x.fillStyle=SC.r;x.textAlign='right';x.fillText((v>0?'+':v<0?'−':'')+Math.abs(v)+' V',W-8,y+(y<H/2?16:-7))});
+  (o.lines||[]).forEach(l=>{const y=Y(l.v);x.strokeStyle=l.c;x.globalAlpha=.75;x.setLineDash([2,4]);x.lineWidth=1.4;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();x.setLineDash([]);x.globalAlpha=1});
+  o.tr.forEach(t=>{const n=t.d.length;for(const pass of [0,1]){x.strokeStyle=t.c;x.globalAlpha=pass?1:.2;x.lineWidth=pass?2.2:6;x.lineJoin='round';x.setLineDash(t.dash&&pass?[6,5]:[]);x.beginPath();for(let i=0;i<n;i++){const X=i/(n-1)*W,Yv=Y(t.d[i]);i?x.lineTo(X,Yv):x.moveTo(X,Yv)}x.stroke()}x.globalAlpha=1;x.setLineDash([])});
+  if(o.cur!=null){const X=o.cur*W;x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1;x.beginPath();x.moveTo(X,0);x.lineTo(X,H);x.stroke();o.tr.forEach(t=>{const i=Math.min(t.d.length-1,Math.round(o.cur*(t.d.length-1)));x.fillStyle=t.c;x.beginPath();x.arc(X,Y(t.d[i]),4.5,0,7);x.fill()})}
+  x.fillStyle='rgba(11,16,20,.75)';x.fillRect(4,4,92,22);x.fillRect(W-124,4,120,22);x.fillStyle='#c9d3da';x.textAlign='left';x.fillText((vd<1?vd*1e3+' mV':vd+' V')+'/div',10,20);x.textAlign='right';x.fillText(o.tdiv||'',W-10,20);x.textAlign='left'};
+
+/* balance meter, logarithmic: centre is µV, edges are volts */
+const MS=Math.log10(1+20/1e-7),mpos=d=>Math.sign(d)*Math.min(1,Math.log10(1+Math.abs(d)/1e-7)/MS),MA=64*Math.PI/180;
+const mxy=(p,r)=>[110+r*Math.sin(p*MA),124-r*Math.cos(p*MA)];
+const marc=(p1,p2,r)=>{const[a,b]=mxy(p1,r),[c,d]=mxy(p2,r);return `M${a.toFixed(1)} ${b.toFixed(1)}A${r} ${r} 0 0 1 ${c.toFixed(1)} ${d.toFixed(1)}`};
+const meterHTML=()=>{let s=`<svg viewBox="0 0 220 136" aria-hidden="true"><path class="ma" d="${marc(-1,1,92)}"/><path class="mb" d="${marc(-mpos(1.2e-4),mpos(1.2e-4),92)}"/>`;
+  [[1e-6,'1µV'],[1e-3,'1mV'],[1,'1V']].forEach(([v,t])=>{[-1,1].forEach(g=>{const p=g*mpos(v),[a,b]=mxy(p,84),[c,d]=mxy(p,100);s+=`<path class="mk" d="M${a.toFixed(1)} ${b.toFixed(1)}L${c.toFixed(1)} ${d.toFixed(1)}"/>`});const[e,f]=mxy(mpos(v),113);s+=`<text class="ml" x="${e.toFixed(1)}" y="${(f+4).toFixed(1)}">${t}</text>`});
+  return s+`<text class="ml" x="4" y="132" style="text-anchor:start">V− 大</text><text class="ml" x="216" y="132" style="text-anchor:end">V+ 大</text><line class="nd" x1="110" y1="124" x2="110" y2="28"/><circle class="pv" cx="110" cy="124" r="6"/></svg><div><div class="s">天平：V+ − V−</div><div class="v">0 V</div><span class="bal">平衡</span></div>`};
+const setMeter=(mt,d,sat)=>{if(!mt.firstChild)mt.innerHTML=meterHTML();const hot=Boolean(sat)||Math.abs(d)>1.2e-4+1e-9;mt.querySelector('.nd').style.transform=`rotate(${(mpos(d)*64).toFixed(2)}deg)`;mt.classList.toggle('hot',hot);mt.querySelector('.v').textContent=fV(d);const b=mt.querySelector('.bal');b.classList.toggle('on',!hot);b.textContent=hot?(sat=='cur'?'不平衡（限流）':sat?'不平衡（撞軌）':'不平衡'):'平衡（幾乎為 0）'};
+
+/* svg chart helper */
+const RO=new ResizeObserver(es=>es.forEach(e=>e.target._draw&&e.target._draw()));
+const svgDraw=(svg,fn)=>{svg._draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(W&&H)svg.innerHTML=fn(W,H)};RO.observe(svg)};
+
+/* animated labs */
+const LABS=[],IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.target._L)e.target._L.vis=e.isIntersecting}),{rootMargin:'60px'});
+const flowStep=(L,el,i,dt)=>{const a=Math.abs(i);el.style.opacity=a<1e-7?0:.95;if(RM||a<1e-7)return;const sp=Math.max(10,Math.min(150,20+25*Math.log10(a/1e-6)));L.off[el.id]=((L.off[el.id]||0)-Math.sign(i)*sp*dt)%14;el.style.strokeDashoffset=L.off[el.id]};
+const mkLab=c=>{const R=document.getElementById(c.id),sch=R.querySelector('.sch'),cv=R.querySelector('canvas'),rd=R.querySelector('.rd'),ct=R.querySelector('.ctls'),mt=R.querySelector('.mtr');
+  const P={};c.ctl.forEach(d=>P[d.k]=d.v);const anim=c.anim!==false;
+  const L={P,ph:c.ph??.13,vis:false,play:anim&&!RM,off:{},r:null,arr:[],fl:[]};
+  const conv=(d,v)=>d.t=='r'?eR(+v):d.t=='log'?10**(+v):+v;
+  const fmt=(d,v)=>d.f?d.f(v):d.t=='r'?fR(v):v.toFixed(1)+' V';
+  ct.innerHTML=c.ctl.map(d=>{const id=c.id+'-'+d.k;
+    if(d.t=='seg')return `<div class="row rs"><span class="k">${d.l}</span><div class="seg" data-k="${d.k}">${d.o.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${v===d.v}">${t}</button>`).join('')}</div></div>`;
+    const[mn,mx,st,val]=d.t=='r'?[d.lo??0,d.hi??48,1,iR(d.v)]:d.t=='log'?[Math.log10(d.min),Math.log10(d.max),.01,Math.log10(d.v)]:[d.min,d.max,d.st,d.v];
+    return `<div class="row"><label class="k" for="${id}">${d.l}</label><input type="range" id="${id}" data-k="${d.k}" min="${mn}" max="${mx}" step="${st}" value="${val}"><output id="${id}-o" for="${id}"></output></div>`}).join('')
+    +(anim?`<div class="row rs"><span class="k">動畫</span><div class="seg"><button type="button" class="btn pl">${L.play?'暫停':'播放'}</button></div></div>`:'');
+  ct.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const d=c.ctl.find(q=>q.k==k);P[k]=conv(d,e.target.value);L.upd()});
+  ct.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('pl')){L.play=!L.play;b.textContent=L.play?'暫停':'播放';return}const s=b.closest('.seg[data-k]');if(!s)return;const d=c.ctl.find(q=>q.k==s.dataset.k);P[d.k]=d.num?+b.dataset.v:b.dataset.v;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));L.build();L.upd()});
+  L.build=()=>{if(sch&&c.svg){sch.innerHTML=c.svg(P);L.fl=[...sch.querySelectorAll('.fl')];L.off={}}};
+  L.set=v=>{Object.assign(P,v);c.ctl.forEach(d=>{if(!(d.k in v))return;if(d.t=='seg')ct.querySelectorAll(`.seg[data-k="${d.k}"] button`).forEach(b=>b.setAttribute('aria-pressed',(d.num?+b.dataset.v:b.dataset.v)===P[d.k]));else document.getElementById(c.id+'-'+d.k).value=d.t=='r'?iR(P[d.k]):d.t=='log'?Math.log10(P[d.k]):P[d.k]});L.build();L.upd()};
+  L.upd=()=>{c.ctl.forEach(d=>{if(d.t!='seg')T(c.id+'-'+d.k+'-o',fmt(d,P[d.k]))});L.data=c.pre?c.pre(P):null;const N=c.N||400;L.arr=c.ch.map(()=>new Float32Array(N));let sr=0,sc=0,im=0;
+    for(let i=0;i<N;i++){const r=c.at(P,i/N,L.data);r.v.forEach((v,j)=>L.arr[j][i]=v);if(r.s){if(r.s.sat=='rail')sr++;if(r.s.sat=='cur')sc++;if(r.s.i!=null)im=Math.max(im,Math.abs(r.s.i))}}
+    L.satR=sr;L.satC=sc;L.imax=im;if(rd)rd.innerHTML=c.rd(P,L);L.draw()};
+  L.draw=()=>{const r=L.r=c.at(P,L.ph,L.data);scope(cv,{tr:c.ch.map((d,j)=>({d:L.arr[j],c:d.c,dash:d.dash})),cur:c.cur===false?null:L.ph,tdiv:c.tdiv(P),rails:c.rails?c.rails(P):[-RAIL,RAIL],fit:c.fit,mid:c.mid?c.mid(P):0,lines:c.lines?c.lines(P):[]});if(c.tag)c.tag(P,r);if(mt)setMeter(mt,r.d,r.s&&r.s.sat)};
+  L.tick=dt=>{if(!L.vis)return;if(L.play){L.ph=(L.ph+dt/(c.per||8))%1;L.draw()}const r=L.r;if(r&&r.fl)L.fl.forEach(el=>flowStep(L,el,r.fl[el.id]??0,dt))};
+  R._L=L;IO.observe(R);cv._draw=()=>L.draw();RO.observe(cv);L.build();L.upd();LABS.push(L);return L};
+const sinx=x=>Math.sin(4*Math.PI*x);
+
+/* hero + non-inverting tab */
+const nonLab=(id,p,d,full)=>mkLab({id,per:8,ctl:[{k:'amp',t:'v',l:'輸入振幅',v:d.amp,min:0,max:6,st:.1},{k:'rf',t:'r',l:'Rf',v:d.rf},...(full?[{k:'rg',t:'r',l:'Rg',v:d.rg}]:[])],
+  ch:[{c:SC.y},{c:SC.c},{c:SC.m,dash:1}],
+  svg:()=>loop({p,top:'+',fb:'div',n:['Rf','Rg'],al:'非反相放大器電路圖'}),
+  at:(P,x)=>{const q={rf:P.rf,rg:P.rg??10e3},vin=P.amp*sinx(x),s=solve(M.non(q,vin));return{v:[vin,s.vo,s.vn],s,d:s.vp-s.vn,fl:{[p+'-f']:s.i}}},
+  tag:(P,r)=>{T(p+'-t1','V+ '+fV(r.s.vp));T(p+'-t2','V− '+fV(r.s.vn));T(p+'-t3',fV(r.s.vo));T(p+'-t4',fI(r.s.i));T(p+'-l0','Rf '+fR(P.rf));T(p+'-l1','Rg '+fR(P.rg??10e3))},
+  tdiv:()=>'0.2 ms/div',
+  rd:(P,L)=>{const rg=P.rg??10e3,G=1+P.rf/rg;return rv('倍率 1 + Rf/Rg',G.toFixed(2)+' ×')+rv('理想輸出峰值',fV(G*P.amp).replace('+',''))+(full?rv('輸入阻抗','極高')+rv('最大輸出電流',fI(L.imax)):'')+`<p class="note">${L.satC?'<span class="warn">輸出電流超過約 20 mA，op-amp 推不動，波形被壓扁：電阻太小了。</span>':L.satR?'<span class="warn">輸出撞到 ±12 V 電源軌。</span>被削平的那段時間，洋紅虛線 V− 離開了黃色的 Vin：負回授失去控制，法則 2 不成立。':'沒有撞軌：洋紅虛線 V− 和黃色的 Vin 完全重疊，這就是「虛短路」。'}</p>`}});
+nonLab('hero','h',{amp:2,rf:20e3},false);
+nonLab('t-non','nv',{amp:2.5,rf:47e3,rg:10e3},true);
+
+/* open loop */
+{let vp=.5,vn=.499,zoom=0;const sp=$('#o-vp'),sn=$('#o-vn'),svg=$('#o-tc'),mt=$('#o-m');
+  const upd=()=>{const d=vp-vn,vo=cl(A*d,-RAIL,RAIL),sat=Math.abs(A*d)>RAIL+1e-6;T('o-vp-o',(vp<0?'−':'+')+Math.abs(vp).toFixed(5)+' V');T('o-vn-o',(vn<0?'−':'+')+Math.abs(vn).toFixed(5)+' V');
+    const f=$('#o-bar .f'),q=Math.abs(vo)/RAIL*50;f.style.width=q+'%';f.style.left=(vo>=0?50:50-q)+'%';f.classList.toggle('sat',sat);T('o-vo',fV(vo));
+    T('o-say',sat?`差值 ${fV(d)}，乘上 100,000 是 ${fV(A*d)}，超出電源，輸出貼在 ${vo>0?'+':'−'}12 V。`:`差值 ${fV(d)} × 100,000 = ${fV(vo)}，還在線性區內。`);setMeter(mt,d,sat);svg._draw&&svg._draw()};
+  svgDraw(svg,(W,H)=>{const l=46,r=16,t=14,b=34,xr=zoom?300e-6:1,X=v=>l+(v+xr)/(2*xr)*(W-l-r),Y=v=>t+(RAIL-v)/(2*RAIL)*(H-t-b),lin=RAIL/A;let s='';
+    (zoom?[-200e-6,-100e-6,0,100e-6,200e-6]:[-1,-.5,0,.5,1]).forEach((v,k)=>{s+=`<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${H-b}"/>`;if(W>=420||k%2==0)s+=`<text x="${X(v)}" y="${H-b+21}" text-anchor="middle">${zoom?(v<0?'−':v>0?'+':'')+Math.round(Math.abs(v)*1e6)+' µV':(v<0?'−':v>0?'+':'')+Math.abs(v)+' V'}</text>`});
+    [-12,0,12].forEach(v=>s+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v>0?'+':v<0?'−':''}${Math.abs(v)}</text>`);
+    if(zoom)s+=`<rect class="band" x="${X(-lin)}" y="${t}" width="${X(lin)-X(-lin)}" height="${H-t-b}"/>`;
+    s+=`<polyline class="cv" points="${[[-xr,-RAIL],[-lin,-RAIL],[lin,RAIL],[xr,RAIL]].map(([a,c])=>X(a).toFixed(1)+','+Y(c).toFixed(1)).join(' ')}"/>`;
+    const d=vp-vn;s+=`<circle class="op" cx="${X(cl(d,-xr,xr)).toFixed(1)}" cy="${Y(cl(A*d,-RAIL,RAIL)).toFixed(1)}" r="7"/>`;
+    s+=`<text x="${l+10}" y="${Y(8)}">${zoom?'線性工作區 ±120 µV':'線性區比一個像素還窄'}</text><text x="${l+10}" y="${Y(8)+18}">Vout（V）</text>`;return s});
+  sp.oninput=()=>{vp=+sp.value;upd()};sn.oninput=()=>{vn=+sn.value;upd()};
+  $('#o-nudge').onclick=e=>{const b=e.target.closest('button');if(!b)return;vp=b.dataset.n=='eq'?vn:cl(vp+ +b.dataset.n,-1,1);sp.value=vp;upd()};
+  $('#o-z').onclick=e=>{const b=e.target.closest('button');if(!b)return;zoom=+b.dataset.v;$('#o-z').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()};
+  upd()}
+
+/* slow-motion feedback */
+const TK=[];
+{const R=$('#slow'),sch=R.querySelector('.sch'),cv=R.querySelector('canvas'),mt=R.querySelector('.mtr'),pb=$('#slow-p'),NH=240;
+  const S={mode:'wire',vin:3,vo:0,play:false,seen:false,acc:0,h:[],off:{}};
+  const fbv=()=>S.mode=='div'?S.vo/2:S.vo;
+  const pins=()=>S.mode=='pos'?{vp:S.vo,vn:S.vin}:{vp:S.vin,vn:fbv()};
+  const reset=()=>{S.vo=0;S.acc=0;S.h=[Array(NH).fill(S.vin),Array(NH).fill(fbv()),Array(NH).fill(S.vo)]};
+  const build=()=>{S.off={};sch.innerHTML=loop({p:'sl',dc:1,top:S.mode=='pos'?'−':'+',fb:S.mode=='div'?'div':'wire',n:['Rf 10 kΩ','Rg 10 kΩ'],al:'回授電路慢動作'})};
+  const draw=()=>{const{vp,vn}=pins(),d=vp-vn,sat=Math.abs(S.vo)>=11.999;
+    scope(cv,{tr:[{d:S.h[0],c:SC.y},{d:S.h[1],c:SC.m,dash:1},{d:S.h[2],c:SC.c}],vdiv:4,rails:[-12,12],tdiv:'0.8 s/div（慢動作）'});setMeter(mt,d,sat);
+    T('sl-t1',(S.mode=='pos'?'V− ':'V+ ')+fV(S.vin));T('sl-t2',(S.mode=='pos'?'V+ ':'V− ')+fV(fbv()));T('sl-t3',fV(S.vo));T('sl-t4',S.mode=='div'?fI(S.vo/2e4):'');
+    T('slow-say',sat?`輸出撞到 ${S.vo>0?'+':'−'}12 V 電源軌，再也推不動。${S.mode=='pos'?'這是正回授：輸出越動，差值越大。':'負回授失效了。'}`:Math.abs(d)<1.2e-4+1e-9?`差值只剩 ${fV(d)}，輸出幾乎停住，穩定在 ${fV(S.vo)}。${S.mode=='div'?'V− 只拿到一半，所以輸出得是 Vin 的兩倍。':''}`:`差值 ${fV(d)}，${d>0?'輸出往上推':'輸出往下拉'}；差值越大，動得越快。`)};
+  const step=dt=>{let t=dt;while(t>1e-9){const h=Math.min(t,.004);t-=h;const{vp,vn}=pins();let d=vp-vn;if(S.mode=='pos')d+=(Math.random()-.5)*2e-6;S.vo=cl(S.vo+h*(2.5*d-2.5e-5*S.vo),-RAIL,RAIL)}
+    S.acc+=dt;while(S.acc>=1/30){S.acc-=1/30;S.h[0].push(S.vin);S.h[1].push(fbv());S.h[2].push(S.vo);S.h.forEach(a=>a.shift())}};
+  const setPlay=v=>{S.play=v;pb.textContent=v?'暫停':'播放'};
+  $('#slow-m').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.v;$('#slow-m').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));build();reset();setPlay(true);draw()};
+  const vs=$('#slow-v');vs.oninput=()=>{S.vin=+vs.value;T('slow-v-o',fV(S.vin));if(!S.play)draw()};T('slow-v-o',fV(S.vin));
+  $('#slow-r').onclick=()=>{reset();setPlay(true);draw()};pb.onclick=()=>{setPlay(!S.play);draw()};
+  const io=new IntersectionObserver(es=>es.forEach(e=>{S.vis=e.isIntersecting;if(e.isIntersecting&&!S.seen&&!RM){S.seen=true;reset();setPlay(true)}}),{threshold:.35});io.observe(R);
+  cv._draw=draw;RO.observe(cv);build();reset();draw();
+  TK.push(dt=>{if(!S.vis)return;if(S.play){step(dt);draw()}const f=document.getElementById('sl-f');if(f)flowStep(S,f,S.vo/2e4,dt)})}
+
+/* A slider */
+{let x=5,b=.5,jt=0,tt=0;const s=$('#a-x'),svg=$('#a-ch'),G=(a,q)=>a/(1+a*q);
+  const fA=a=>a>=1000?Math.round(a).toLocaleString('en-US'):a<10?a.toFixed(1):String(Math.round(a));
+  const bars=(ra,rg)=>{$('#j-a').style.width=(ra/1.5*100)+'%';$('#j-g').style.width=(rg/1.5*100)+'%';const sg=v=>v==0?'0':(v>0?'+':'−')+Math.abs(v);T('j-av',sg(+((ra-1)*100).toFixed(0))+' %');T('j-gv',sg(+((rg-1)*100).toPrecision(2))+' %')};
+  const upd=()=>{const a=10**x,g=G(a,b),id=1/b,e=(id-g)/id*100;T('a-x-o',fA(a));
+    $('#a-rd').innerHTML=rv('閉迴路倍率',g.toPrecision(6)+' ×')+rv('理想值 1/β',id+' ×')+rv('誤差',e.toPrecision(2)+' %')+rv('V+ − V−（Vin = 1 V）',fV(g/a));svg._draw&&svg._draw()};
+  svgDraw(svg,(W,H)=>{const l=44,r=16,t=16,bm=34,id=1/b,ym=id*1.2,X=v=>l+v/6*(W-l-r),Y=v=>t+(1-v/ym)*(H-t-bm);let o='';
+    for(let k=0;k<=6;k++){o+=`<line class="gl" x1="${X(k)}" x2="${X(k)}" y1="${t}" y2="${H-bm}"/>`;if(W>=460||k%2==0)o+=`<text x="${X(k)}" y="${H-bm+21}" text-anchor="middle">${['1','10','100','1k','10k','100k','1M'][k]}</text>`}
+    o+=`<text x="${l-8}" y="${Y(0)+4}" text-anchor="end">0</text><text x="${l-8}" y="${Y(id)+4}" text-anchor="end">${id}</text><line class="id" x1="${l}" x2="${W-r}" y1="${Y(id)}" y2="${Y(id)}"/>`;
+    const p=[];for(let i=0;i<=120;i++){const v=i/20;p.push(X(v).toFixed(1)+','+Y(G(10**v,b)).toFixed(1))}o+=`<polyline class="cv" points="${p.join(' ')}"/>`;
+    o+=`<circle class="op" cx="${X(x).toFixed(1)}" cy="${Y(G(10**x,b)).toFixed(1)}" r="7"/><text x="${l+8}" y="${Y(id)-9}">理想 1/β = ${id}</text>`;return o});
+  s.oninput=()=>{x=+s.value;upd()};
+  $('#a-b').onclick=e=>{const k=e.target.closest('button');if(!k)return;b=+k.dataset.v;$('#a-b').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===k));upd()};
+  $('#a-j').onclick=()=>{jt=4};bars(1,1);
+  TK.push(dt=>{if(jt<=0)return;jt-=dt;tt+=dt;const a=10**x,ra=jt>0?1+.5*Math.sin(tt*4.7)*Math.cos(tt*1.3+.6):1;bars(ra,G(a*ra,b)/G(a,b))});
+  upd()}
+
+/* guided solver */
+{const SV=[
+  {q:'第 1 步：這個電路有負回授嗎？',h:['k-rf','k-out'],o:[['沒有：輸出沒有直接連回輸入',0,'回授不一定是一條導線，經過電阻也算。Rf 把輸出接回了 V−。'],['有：輸出經過 Rf 接回 V−',1,'對。輸出經 Rf 接回反相輸入，是負回授，法則 2 可以用（最後再檢查有沒有撞軌）。'],['有，但是正回授，因為 47 kΩ 接在 + 那一側',0,'正或負回授要看「輸出」接回哪一隻腳。47 kΩ 連的是訊號源，不是輸出。']]},
+  {q:'第 2 步：V+ 是多少？',h:['k-rs'],o:[['比 1.5 V 低，有一部分電壓掉在 47 kΩ 上',0,'要有電流才有壓降。V+ 腳不吃電流（法則 1），所以 47 kΩ 兩端電壓相同。'],['0 V：V+ 是虛接地',0,'虛接地只出現在 V+ 接地的反相電路。這裡 V+ 接的是訊號源。'],['1.5 V：47 kΩ 上沒有電流，所以沒有壓降',1,'法則 1：V+ 不吃電流，47 kΩ 上電流為零，壓降 0 V。']]},
+  {q:'第 3 步：V− 是多少？',h:['k-vn'],o:[['1.5 V，和 V+ 一樣',1,'有負回授，法則 2：V− = V+ = 1.5 V。'],['0 V，因為 Rg 接地',0,'Rg 只有下端接地。V− 由回授決定，要和 V+ 相等。'],['不知道，要先算出 Vout',0,'不用。法則 2 讓你直接寫下 V−，再反過來求 Vout，這正是黃金法則省力的地方。']]},
+  {q:'第 4 步：流過 Rg 的電流是多少？往哪裡流？',h:['k-rg'],o:[['0.05 mA，1.5 V ÷ (10 kΩ + 20 kΩ)',0,'Rg 兩端就是 V− 到地的 1.5 V，不需要把 Rf 串進來。'],['0.15 mA，從 V− 節點往下流到地',1,'1.5 V ÷ 10 kΩ = 0.15 mA。'],['0.15 mA，從 op-amp 的 V− 腳流出來',0,'V− 腳不吃也不吐電流（法則 1）。這 0.15 mA 只能從 Rf 流過來。']]},
+  {q:'第 5 步：Vout 是多少？',h:['k-rf','k-out'],o:[['3 V',0,'3 V 是 Rf 上的壓降。Rf 的左端在 1.5 V，不在 0 V，要加回去。'],['−3 V',0,'這是反相公式 −Rf/Rg × Vin。訊號接在 V+，不是反相放大器。'],['4.5 V',1,'同一股 0.15 mA 流過 Rf，壓降 0.15 mA × 20 kΩ = 3 V；輸出比 V− 高 3 V，所以是 4.5 V，沒有超出 ±12 V，假設成立。']]}];
+  const sch=$('#sv-sch'),ol=$('#sv-steps');let st=0;
+  sch.innerHTML=loop({p:'sv',dc:1,top:'+',fb:'div',n:['Rf 20 kΩ','Rg 10 kΩ'],rs:true,al:'引導題：V+ 前面串了 47 kΩ 的非反相電路'});
+  const render=()=>{ol.innerHTML=SV.map((s,i)=>i>st?'':`<li class="${i<st?'done':''}"><p class="sq">${s.q}</p>${i<st?`<p class="fb ok">${s.o.find(o=>o[1])[0]}。${s.o.find(o=>o[1])[2]}</p>`:`<div class="ops">${s.o.map((o,j)=>`<button type="button" class="op" data-j="${j}">${o[0]}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`}</li>`).join('');
+    sch.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));if(st<SV.length)SV[st].h.forEach(k=>sch.querySelectorAll('.'+k).forEach(e=>e.classList.add('hl')));
+    T('sv-t1',st>1?'V+ 1.5 V':'');T('sv-t2',st>2?'V− 1.5 V':'');T('sv-t4',st>3?'0.15 mA':'');T('sv-t3',st>4?'4.5 V':'');T('sv-l0','Rf 20 kΩ');T('sv-l1','Rg 10 kΩ');
+    $('#sv-end').innerHTML=st>=SV.length?'<b class="okc">完成。</b>這其實就是非反相放大器：Vout = 1.5 × (1 + 20/10) = 4.5 V。那顆 47 kΩ 在理想 op-amp 下完全沒有影響，因為法則 1 讓它上面沒有電流。':'做完五步，就會看到這題其實是哪個電路。'};
+  ol.onclick=e=>{const b=e.target.closest('.op');if(!b||st>=SV.length)return;const o=SV[st].o[+b.dataset.j],fb=b.closest('li').querySelector('.fb');if(o[1]){st++;render()}else{b.classList.add('no');fb.textContent=o[2];fb.className='fb no'}};
+  $('#sv-reset').onclick=()=>{st=0;render()};render()}
+
+/* toolbox tabs */
+{const tabs=[...document.querySelectorAll('.tabs [role=tab]')];
+  const show=b=>{tabs.forEach(t=>{const on=t===b;t.setAttribute('aria-selected',on);document.getElementById(t.getAttribute('aria-controls')).hidden=!on})};
+  tabs.forEach(t=>t.addEventListener('click',()=>show(t)));
+  $('.tabs').addEventListener('keydown',e=>{const i=tabs.indexOf(document.activeElement);if(i<0)return;const n=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!n)return;const t=tabs[(i+n+tabs.length)%tabs.length];t.focus();show(t)})}
+
+/* buffer */
+{const R=$('#t-buf'),S={buf:'n',load:'y',rl:1e3},sl=$('#b-rl');
+  const upd=()=>{R.querySelector('.sch').innerHTML=bufS(S);const Vs=10,R1=1e4,R2=1e4,RL=S.rl,on=S.load=='y',b=S.buf=='y';let vd,vl=NaN,io=0,lim=false,is=0;
+    if(!b){const rp=on?R2*RL/(R2+RL):R2;vd=Vs*rp/(R1+rp);if(on){vl=vd;is=vd/RL}}else{vd=Vs*R2/(R1+R2);let vo=vd;if(on&&vo/RL>IMAX){vo=IMAX*RL;lim=true}if(on){vl=vo;io=vo/RL}}
+    T('b-rl-o',fR(RL));T('b-td','D '+fV(vd));T('b-tl',on?fV(vl):'');
+    T('b-v',on?fV(vl).replace('+',''):'未接負載');$('#b-bar').style.width=(on?cl(vl/5,0,1)*100:0)+'%';
+    T('b-say',!on?'沒接負載時，分壓點 D 是 5.00 V。':!b?`負載和 R2 並聯，把分壓點拉低到 ${fV(vd).replace('+','')}，只剩應有的 ${Math.round(vd/5*100)}%。`:lim?`負載只有 ${fR(RL)}，需要 ${fI(5/RL)}，超過約 20 mA 的輸出能力，電壓被拉低。`:`op-amp 從電源拿 ${fI(io)} 推動負載，分壓器完全不受影響。`);
+    const tl=document.getElementById('b-tl');if(tl)tl.setAttribute('class','tg '+(b?'to':'ti'));
+    $('#b-rd').innerHTML=rv('分壓點 D',fV(vd).replace('+',''))+rv('負載從分壓器拿走',fI(is))+rv('op-amp 輸出電流',b?fI(io):'沒有使用',lim?'warn':'')};
+  R.addEventListener('click',e=>{const b=e.target.closest('.seg[data-k] button');if(!b)return;const s=b.closest('.seg');S[s.dataset.k]=b.dataset.v;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+  sl.oninput=()=>{S.rl=eR(+sl.value);upd()};upd()}
+
+/* inverting */
+mkLab({id:'t-inv',per:8,ctl:[{k:'amp',t:'v',l:'輸入振幅',v:2,min:0,max:6,st:.1},{k:'ri',t:'r',l:'Rin',v:10e3},{k:'rf',t:'r',l:'Rf',v:22e3}],ch:[{c:SC.y},{c:SC.c},{c:SC.m,dash:1}],
+  svg:()=>inv({p:'iv',n:['Rin','Rf']}),
+  at:(P,x)=>{const vin=P.amp*sinx(x),s=solve(M.inv(P,vin));return{v:[vin,s.vo,s.vn],s,d:s.vp-s.vn,fl:{'iv-f':(vin-s.vn)/P.ri}}},
+  tag:(P,r)=>{T('iv-t1','Vin '+fV(r.v[0]));T('iv-t2','V− '+fV(r.s.vn));T('iv-t3',fV(r.s.vo));T('iv-t4',fI(r.fl['iv-f']));T('iv-l0','Rin '+fR(P.ri));T('iv-l1','Rf '+fR(P.rf))},
+  tdiv:()=>'0.2 ms/div',
+  rd:(P,L)=>rv('倍率 −Rf/Rin','−'+(P.rf/P.ri).toFixed(2)+' ×')+rv('輸入阻抗',fR(P.ri))+rv('最大輸出電流',fI(L.imax))+`<p class="note">${L.satC?'<span class="warn">輸出電流超過約 20 mA，被限流了。</span>':L.satR?'<span class="warn">輸出撞到 ±12 V。</span>撞軌時虛接地失效：洋紅虛線 V− 離開 0 V。':'V− 一直貼在 0 V（虛接地），電流全部轉彎流過 Rf。'}</p>`});
+
+/* summing */
+mkLab({id:'t-sum',per:8,ctl:[{k:'amp',t:'v',l:'V1 振幅',v:2,min:0,max:4,st:.1},{k:'v2',t:'v',l:'V2 直流',v:1.5,min:-4,max:4,st:.1,f:fV},{k:'r1',t:'r',l:'R1',v:10e3},{k:'r2',t:'r',l:'R2',v:10e3},{k:'rf',t:'r',l:'Rf',v:10e3}],ch:[{c:SC.y},{c:SC.g},{c:SC.c}],
+  svg:()=>sum({p:'su'}),
+  at:(P,x)=>{const v1=P.amp*sinx(x),s=solve(M.sum(P,v1,P.v2));return{v:[v1,P.v2,s.vo],s,d:s.vp-s.vn,fl:{'su-f1':(v1-s.vn)/P.r1,'su-f2':(P.v2-s.vn)/P.r2,'su-f3':(s.vn-s.vo)/P.rf}}},
+  tag:(P,r)=>{T('su-t3',fV(r.s.vo));T('su-l0','R1 '+fR(P.r1));T('su-l1','R2 '+fR(P.r2));T('su-l2','Rf '+fR(P.rf))},
+  tdiv:()=>'0.2 ms/div',
+  rd:(P,L)=>rv('V1 的倍率','−'+(P.rf/P.r1).toFixed(2)+' ×')+rv('V2 的倍率','−'+(P.rf/P.r2).toFixed(2)+' ×')+rv('V2 造成的位移',fV(-P.rf/P.r2*P.v2))+`<p class="note">${L.satR||L.satC?'<span class="warn">輸出撞到極限，被削平了。</span>':'V− 是虛接地，所以調 V2 不會影響 V1 那一路的電流，兩個輸入互不干擾。'}</p>`});
+
+/* difference */
+mkLab({id:'t-dif',per:10,N:600,ctl:[{k:'g',t:'seg',l:'倍率 R2/R1',v:2,num:1,o:[[1,'1'],[2,'2'],[5,'5'],[10,'10']]},{k:'sig',t:'v',l:'差動訊號',v:1,min:0,max:2,st:.05,f:v=>v.toFixed(2)+' V'},{k:'nz',t:'v',l:'共模雜訊',v:3,min:0,max:5,st:.1},{k:'mm',t:'v',l:'R4 誤差',v:0,min:-5,max:5,st:.5,f:v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+' %'}],ch:[{c:SC.y},{c:SC.g},{c:SC.c}],
+  svg:()=>dif({p:'df'}),
+  at:(P,x)=>{const t=x*.2,sg=P.sig*Math.sin(2*Math.PI*5*t),cm=P.nz*Math.sin(2*Math.PI*60*t),v1=cm-sg/2,v2=cm+sg/2,q={r1:1e4,r2:P.g*1e4,r3:1e4,r4:P.g*1e4*(1+P.mm/100)},s=solve(M.dif(q,v1,v2));return{v:[v1,v2,s.vo],s,d:s.vp-s.vn,fl:{'df-f':(s.vn-s.vo)/q.r2}}},
+  tag:(P,r)=>{T('df-t3',fV(r.s.vo));T('df-l0','R1 10 kΩ');T('df-l1','R2 '+fR(P.g*1e4));T('df-l2','R3 10 kΩ');T('df-l3','R4 '+(P.mm?n2(P.g*10*(1+P.mm/100))+' kΩ':fR(P.g*1e4)))},
+  tdiv:()=>'20 ms/div',
+  rd:(P,L)=>{const r2=P.g*1e4,r4=r2*(1+P.mm/100),acm=r4/(1e4+r4)*(1+r2/1e4)-r2/1e4,cmrr=Math.abs(acm)<1e-12?'∞':(20*Math.log10(P.g/Math.abs(acm))).toFixed(0)+' dB';
+    return rv('差動倍率',P.g+' ×')+rv('共模倍率',Math.abs(acm)<1e-12?'0':acm.toFixed(4)+' ×')+rv('CMRR',cmrr)+rv('漏到輸出的雜訊',fV(Math.abs(acm)*P.nz).replace('+','±'))+`<p class="note">${L.satR||L.satC?'<span class="warn">輸出撞到 ±12 V，被削平了：把倍率或差動訊號調小。</span>':''}輸入兩條線被 ${P.nz.toFixed(1)} V 的 60 Hz 雜訊一起推動，輸出只剩下 ${P.g} 倍的 5 Hz 差動訊號${Math.abs(acm)>1e-12?'，再加上一點因電阻不匹配漏出來的雜訊':''}。</p>`}});
+
+/* integrator */
+mkLab({id:'t-ig',anim:false,cur:false,N:600,ctl:[{k:'rp',t:'seg',l:'並聯 Rp',v:'y',o:[['n','不接'],['y','接 Rp = 10R']]},{k:'dc',t:'v',l:'直流偏差',v:.02,min:0,max:.1,st:.005,f:v=>(v*1e3).toFixed(0)+' mV'},{k:'f',t:'log',l:'方波頻率',v:1e3,min:200,max:5e3,f:fHz},{k:'r',t:'r',l:'R',v:10e3,lo:12,hi:36}],ch:[{c:SC.y},{c:SC.c}],
+  svg:P=>integ({p:'ig',rp:P.rp=='y'}),
+  pre:P=>{const N=600,per=10,spp=120,Tp=1/P.f,dt=Tp/spp,C=1e-8,tp=P.rp=='y'?10*P.r*C:0,vi=new Float32Array(N),vo=new Float32Array(N),tot=per*spp;let vc=0;
+    for(let n=0;n<tot;n++){const t=(n+.5)*dt,u=((t%Tp)<Tp/2?1:-1)+P.dc;if(tp){const ss=u*10;vc=ss+(vc-ss)*Math.exp(-dt/tp)}else vc+=u*dt/(P.r*C);vc=cl(vc,-RAIL,RAIL);const k=Math.floor(n/tot*N);vi[k]=u;vo[k]=-vc}return{vi,vo}},
+  at:(P,x,D)=>{const i=Math.min(599,Math.floor(x*600));return{v:[D.vi[i],D.vo[i]],d:0}},
+  tag:P=>{T('ig-l0','R '+fR(P.r));T('ig-l2','Rp '+fR(10*P.r));T('ig-t3','')},
+  tdiv:P=>fT(1/P.f)+'/div',
+  rd:(P,L)=>{const k=1/(P.r*1e-8),fc=1/(2*Math.PI*10*P.r*1e-8),hit=L.arr[1].some(v=>Math.abs(v)>=RAIL-1e-6);
+    return rv('斜率大小 |Vin|/(RC)（±1 V 方波）',p3(k/1e3)+' V/ms')+rv('RC',fT(P.r*1e-8))+(P.rp=='y'?rv('積分下限 1/(2πRpC)',fHz(fc)):'')+`<p class="note">${hit?'<span class="warn">輸出撞軌了。</span>':''}${P.rp=='n'?(P.dc>0?`沒有 Rp：${(P.dc*1e3).toFixed(0)} mV 的直流偏差被一直累積，輸出每毫秒往下漂 ${p3(P.dc*k/1e3)} V。`:'沒有 Rp 而且直流偏差剛好是零：看起來很好，但真實電路裡偏差不可能是零。'):'有 Rp 給直流一條回授路徑，漂移被擋住，三角波穩定在中間附近。'}</p>`}});
+
+/* single supply */
+{const lim=P=>{const r=P.sup=='s'?[0,5]:[-RAIL,RAIL],h=P.typ=='g'?1.5:.05;return[r[0]+h,r[1]-h]};
+  mkLab({id:'ss',per:8,ctl:[{k:'sup',t:'seg',l:'電源',v:'s',o:[['d','±12 V'],['s','單電源 5 V']]},{k:'bias',t:'seg',l:'V+ 參考點',v:'0',o:[['0','接地'],['h','偏壓到 Vcc/2']]},{k:'typ',t:'seg',l:'輸出類型',v:'g',o:[['g','一般型'],['r','軌對軌 RRO']]},{k:'amp',t:'v',l:'輸入振幅',v:1,min:.1,max:2,st:.05,f:v=>v.toFixed(2)+' V'}],ch:[{c:SC.y},{c:SC.c},{c:SC.m,dash:1}],
+    svg:P=>{const b=P.bias=='h'&&P.sup=='s';return inv({p:'ss',cap:b,bias:b,vref:'Vcc/2 = 2.5 V',n:['Rin 10 kΩ','Rf 20 kΩ']})},
+    at:(P,x)=>{const[lo,hi]=lim(P),b=P.bias=='h'&&P.sup=='s',ref=b?2.5:0,vin=P.amp*sinx(x),ve=ref+vin,s=solve(M.inv({ri:1e4,rf:2e4},ve,ref),lo,hi);return{v:[vin,s.vo,s.vn],s,d:s.vp-s.vn,fl:{'ss-f':(ve-s.vn)/1e4}}},
+    tag:(P,r)=>{T('ss-t1','Vin '+fV(r.v[0]));T('ss-t2','V− '+fV(r.s.vn));T('ss-t3',fV(r.s.vo));T('ss-t4','')},
+    rails:P=>P.sup=='s'?[0,5]:[-RAIL,RAIL],fit:true,mid:P=>P.sup=='s'?2.5:0,lines:P=>lim(P).map(v=>({v,c:SC.r})),tdiv:()=>'0.2 ms/div',
+    rd:(P,L)=>{const[lo,hi]=lim(P),cut=L.satR>0;let m;document.querySelectorAll('#ss .seg[data-k=bias] button').forEach(b=>b.disabled=P.sup=='d');
+      if(P.sup=='d')m=cut?'<span class="warn">輸出超出可擺動範圍，被削平。</span>':'雙電源：正負半週都放得出來，倍率 −2。雙電源的中點本來就是 0 V，不需要另外偏壓，所以偏壓按鈕停用。';
+      else if(P.bias=='0')m=`<span class="warn">輸入正半週時，輸出想變成負電壓，但單電源最低只能到 ${lo.toFixed(2)} V，整個半週被切平。</span>${2*P.amp<=lo?`負半週時輸出最多也只想到 ${(2*P.amp).toFixed(1)} V，碰不到 ${lo.toFixed(2)} V 的下限，<span class="warn">整個波形完全被切平</span>。`:P.typ=='g'?'一般型的輸出還得離地 1.5 V，連負半週也只剩一小截。':''}下一步：按「偏壓到 Vcc/2」。`;
+      else if(cut)m=`<span class="warn">偏壓後輸出以 2.5 V 為中心，但${P.typ=='g'?'一般型':'這顆'}只能在 ${lo.toFixed(2)}–${hi.toFixed(2)} V 之間擺動，±${(2*P.amp).toFixed(1)} V 的輸出上下都被削掉。</span>${P.typ=='g'?'下一步：換成軌對軌。':'把振幅調小一點。'}`;
+      else m='<span class="okc">完整的波形。</span>V+ 偏壓在 2.5 V、輸入用電容隔開直流，輸出以 2.5 V 為中心擺動。這就是 5 V 單電源的標準接法。';
+      return rv('可擺動範圍',lo.toFixed(2)+' – '+hi.toFixed(2)+' V')+rv('倍率','−2 ×')+`<p class="note">${m}</p>`}})}
+
+/* speed limits */
+{const OPS={k741:{n:'LM741',gbw:1e6,sr:.5},k358:{n:'LM358',gbw:.7e6,sr:.3},k072:{n:'TL072',gbw:3e6,sr:13},k5532:{n:'NE5532',gbw:10e6,sr:9}},A0=2e5,SW=10.5,fr=$('#spd-fr');
+  const sim=P=>{const o=OPS[P.op],G=P.g,b=1/G,Vi=P.a/G,wp=2*Math.PI*o.gbw/A0,SR=o.sr*1e6,Tp=1/P.f,spp=300,WU=8,dt=Tp/spp,w=2*Math.PI*P.f,fc=o.gbw*(1+A0*b)/A0,H0=A0/(1+A0*b),v0=Math.min(P.a,SR/(4*P.f));
+    let vo=cl(H0/Math.hypot(1,P.f/fc)*Vi*Math.sin(-Math.atan(P.f/fc)),-v0,v0);const N=400,out=new Float32Array(N),id=new Float32Array(N);
+    for(let n=1;n<=(WU+2)*spp;n++){const vin=Vi*Math.sin(w*n*dt);let v1=(vo+dt*wp*A0*vin)/(1+dt*wp*(A0*b+1));v1=cl(vo+cl(v1-vo,-SR*dt,SR*dt),-SW,SW);vo=v1;if(n>WU*spp){const k=Math.min(N-1,Math.floor((n-WU*spp-1)/(2*spp)*N));out[k]=vo;id[k]=G*vin}}
+    let mx=-1e9,mn=1e9;for(const v of out){mx=Math.max(mx,v);mn=Math.min(mn,v)}return{out,id,pk:(mx-mn)/2}};
+  let last=null;
+  svgDraw(fr,(W,H)=>{if(!last)return '';const[P,D]=last,o=OPS[P.op],G=P.g,bw=o.gbw/G,fp=o.sr*1e6/(2*Math.PI*P.a),l=48,r=16,t=18,bm=34,X=f=>l+(Math.log10(f)-1)/6*(W-l-r),Y=v=>t+(1-v/(G*1.18))*(H-t-bm);let s='';
+    [10,100,1e3,1e4,1e5,1e6,1e7].forEach((f,k)=>{s+=`<line class="gl" x1="${X(f)}" x2="${X(f)}" y1="${t}" y2="${H-bm}"/>`;if(W>=460||k%2==0)s+=`<text x="${X(f)}" y="${H-bm+21}" text-anchor="middle">${fHz(f).replace(' ','')}</text>`});
+    s+=`<text x="${l-8}" y="${Y(0)+4}" text-anchor="end">0</text><text x="${l-8}" y="${Y(G)+4}" text-anchor="end">${G}×</text><line class="id" x1="${l}" x2="${W-r}" y1="${Y(G)}" y2="${Y(G)}"/>`;
+    const p=[];for(let i=0;i<=150;i++){const f=10**(1+i/25);p.push(X(f).toFixed(1)+','+Y(G/Math.hypot(1,f/bw)).toFixed(1))}s+=`<polyline class="cv" points="${p.join(' ')}"/>`;
+    if(fp>10&&fp<1e7){const xf=X(fp),lft=xf>W*.62;s+=`<line class="lim" x1="${xf}" x2="${xf}" y1="${t}" y2="${H-bm}"/><text class="lt" x="${xf+(lft?-6:6)}" y="${t+12}" text-anchor="${lft?'end':'start'}">迴轉率極限 ${fHz(fp)}</text>`}
+    const bx=X(bw),by=Y(G/Math.SQRT2),bl=bx>W*.7;s+=`<text x="${bx+(bl?-8:8)}" y="${by+(bl?18:-8)}" text-anchor="${bl?'end':'start'}">頻寬 ${fHz(bw)}</text>`;
+    s+=`<circle class="op" cx="${X(P.f).toFixed(1)}" cy="${Y(D.pk*G/P.a).toFixed(1)}" r="7"/>`;return s});
+  const SL=mkLab({id:'spd',anim:false,cur:false,ctl:[{k:'op',t:'seg',l:'型號',v:'k741',o:Object.entries(OPS).map(([k,o])=>[k,o.n])},{k:'g',t:'seg',l:'倍率',v:10,num:1,o:[[1,'×1'],[10,'×10'],[100,'×100']]},{k:'f',t:'log',l:'頻率',v:5e4,min:100,max:1e6,f:fHz},{k:'a',t:'v',l:'目標輸出峰值',v:5,min:.1,max:10,st:.1,f:v=>v.toFixed(1)+' V'}],ch:[{c:SC.y,dash:1},{c:SC.c}],
+    pre:P=>sim(P),at:(P,x,D)=>{const i=Math.min(399,Math.floor(x*400));return{v:[D.id[i],D.out[i]],d:0}},tdiv:P=>fT(.2/P.f)+'/div',rails:()=>[-SW,SW],
+    rd:(P,L)=>{const o=OPS[P.op],bw=o.gbw/P.g,need=2*Math.PI*P.f*P.a/1e6,slew=need>o.sr,ratio=1/Math.hypot(1,P.f/bw);last=[P,L.data];fr._draw&&fr._draw();
+      const m=slew?`<span class="warn">迴轉率不夠：</span>正弦波最陡處需要 ${p3(need)} V/µs，${o.n} 只有 ${o.sr} V/µs，波形被拉成斜線。`:P.f>=bw?`<span class="warn">已超過頻寬：</span>${fHz(P.f)} 超過 −3 dB 頻寬 ${fHz(bw)}，振幅只剩約 ${Math.round(ratio*100)}%、相位落後，但仍是正弦波。`:P.f>bw*.3?`<b>接近頻寬：</b>${fHz(P.f)} 已接近 −3 dB 頻寬 ${fHz(bw)}，振幅剩約 ${Math.round(ratio*100)}%，但仍是正弦波。`:'<span class="okc">兩堵牆都還沒撞到。</span>試著把頻率往右拉，或把振幅調大。';
+      return rv('頻寬 GBW/倍率',fHz(bw))+rv('需要的迴轉率',p3(need)+' V/µs',slew?'warn':'')+rv('實際輸出峰值',L.data.pk.toFixed(2)+' V')+`<p class="note">${m}</p>`}});
+  const SCN={bw:{op:'k741',g:10,f:15e4,a:.5},sr:{op:'k741',g:10,f:5e4,a:5},fast:{op:'k072',g:10,f:5e4,a:5}};
+  $('#spd-sc').onclick=e=>{const b=e.target.closest('button');if(b)SL.set(SCN[b.dataset.s])}}
+
+/* Schmitt trigger */
+{const NZ=(()=>{let s=12345;const r=()=>(s=s*16807%2147483647)/2147483647-.5,a=new Float32Array(600);let y1=0,y2=0;for(let i=0;i<600;i++){y1+=(r()-y1)*.55;y2+=(y1-y2)*.55;a[i]=y2}let m=0;for(const v of a)m=Math.max(m,Math.abs(v));return a.map(v=>v/m)})();
+  mkLab({id:'sm',per:10,N:600,ctl:[{k:'mode',t:'seg',l:'電路',v:'s',o:[['c','單純比較器'],['s','施密特觸發器']]},{k:'nz',t:'v',l:'雜訊',v:.8,min:0,max:1.5,st:.05,f:v=>'±'+v.toFixed(2)+' V'},{k:'r1',t:'r',l:'R1',v:12e3,lo:12,hi:36}],ch:[{c:SC.y},{c:SC.m,dash:1},{c:SC.c}],
+    svg:P=>loop({p:'sm',top:'−',fb:P.mode=='s'?'div':'none',n:['R2 100 kΩ','R1'],al:'比較器與施密特觸發器'}),
+    pre:P=>{const N=600,k=P.mode=='s'?P.r1/(P.r1+1e5):0,vi=new Float32Array(N),vo=new Float32Array(N),vp=new Float32Array(N);let out=-RAIL,fl=0;
+      for(let i=0;i<N;i++){vi[i]=3*Math.sin(4*Math.PI*i/N)+P.nz*NZ[i];if(i==0)out=vi[0]>0?-RAIL:RAIL;const th=k*out;if(out>0&&vi[i]>th){out=-RAIL;fl++}else if(out<0&&vi[i]<th){out=RAIL;fl++}vo[i]=out;vp[i]=k*out}return{vi,vo,vp,fl,vt:RAIL*k}},
+    at:(P,x,D)=>{const i=Math.min(599,Math.floor(x*600));return{v:[D.vi[i],D.vp[i],D.vo[i]],d:D.vp[i]-D.vi[i],fl:{'sm-f':D.vo[i]/(P.r1+1e5)}}},
+    tag:(P,r)=>{T('sm-t1','V− '+fV(r.v[0]));T('sm-t2','V+ '+fV(r.v[1]));T('sm-t3',fV(r.v[2]));T('sm-t4',P.mode=='s'?fI(r.fl['sm-f']):'');T('sm-l1','R1 '+fR(P.r1))},
+    tdiv:()=>'50 ms/div',
+    rd:(P,L)=>{const D=L.data;return rv('門檻 ±VT',P.mode=='s'?'±'+D.vt.toFixed(2)+' V':'0 V')+rv('遲滯寬度 2VT',P.mode=='s'?(2*D.vt).toFixed(2)+' V':'0 V')+rv('輸出翻轉次數',D.fl+' 次',D.fl>4?'warn':'')+`<p class="note">輸入是 2 個週期的正弦波，理想上只該翻轉 4 次。${D.fl>4?'<span class="warn">雜訊讓輸出在門檻附近亂抖。</span>':D.fl==0?'<span class="warn">門檻超過輸入振幅 3 V，輸出永遠不會翻轉。</span>':P.mode=='c'?(P.nz>0?'雜訊還小，比較器剛好沒被騙；把雜訊調大看看。':'沒有雜訊時比較器正常翻轉；把雜訊調大看看。'):D.fl<4?'<span class="warn">門檻過大，漏掉了部分週期。</span>':'<span class="okc">雜訊被遲滯吃掉了。</span>'}</p>`}})}
+
+/* quiz */
+{const Q=[
+  {n:'1',q:'開迴路：一顆 op-amp 接 ±12 V 電源，A = 100,000，沒有任何回授。V+ = 0.50 V、V− = 0.49 V，Vout 最接近多少？',o:[['+1000 V',0,'算式沒錯，但輸出的能量來自電源，不可能超出 ±12 V。'],['+12 V',1,'A × 0.01 V = 1000 V，被電源擋住，貼在 +12 V。線性區只有 ±120 µV。'],['0 V：沒有回授就不會輸出',0,'開迴路照樣放大，只是放大得太猛，直接撞軌。'],['+0.50 V：V+ 和 V− 會被拉成相等',0,'V+ = V− 是負回授造成的結果，不是 op-amp 天生的性質。這裡沒有回授。']]},
+  {n:'2',q:'有人想接隨耦器卻接反了：Vin = +2 V 接到 V−，Vout 直接接回 V+，電源 ±12 V。通電瞬間 Vout = 0 V，最後會停在多少？',o:[['+2 V',0,'看到回授就套 V+ = V−？要先檢查接回哪一隻腳。接回 V+ 是正回授，法則 2 不成立。'],['−2 V',0,'看到輸入接 V− 就加負號，這是反相放大器的反射動作，但這個電路根本不是線性放大器。'],['在 +12 V 和 −12 V 之間來回振盪',0,'純電阻的正回授會鎖在一邊，不會自己振盪；要振盪還得加上電容造成延遲。'],['−12 V',1,'一開始 V+ − V− = 0 − 2 &lt; 0，輸出往下；輸出一往下 V+ 也往下，差值更負，一路衝到 −12 V 鎖住。']]},
+  {n:'3a',q:'反相放大器：Rin = 2 kΩ、Rf = 10 kΩ、V+ 接地、電源 ±10 V。Vin = +1 V 時，Vout 是多少？',o:[['−5 V',1,'−(10 k / 2 k) × 1 V = −5 V，在 ±10 V 之內，虛接地成立。'],['+5 V',0,'反相放大器的輸出和輸入反號。'],['−6 V',0,'1 + Rf/Rin 是非反相放大器的倍率。'],['−0.2 V',0,'比例倒過來了：倍率是 Rf/Rin，不是 Rin/Rf。']]},
+  {n:'3b',q:'同一個電路，Vin 調到 +3 V。此時 V− 是多少？',o:[['0 V，虛接地',0,'虛接地是負回授還在工作時的結果。輸出撞軌後法則 2 失效，只剩法則 1。'],['−10 V',0,'−10 V 是輸出。V− 在 Rin 和 Rf 中間，是兩端電壓的分壓。'],['約 +0.83 V',1,'理想上要 −15 V，但輸出卡在 −10 V，負回授失去控制。V− 只剩 Rin、Rf 的分壓：3 − 13 × 2/12 ≈ 0.83 V。'],['+3 V',0,'Rin 上有電流流向輸出，所以 V− 不等於 Vin。']]},
+  {n:'4',q:'外型像反相放大器：R1 = 10 kΩ 接在 Vin = +4 V 和 V− 之間，Rf = 10 kΩ 接在 V− 和 Vout 之間，但 V+ 接在 +3 V（不是地）。電源 ±12 V，Vout 是多少？',o:[['−4 V',0,'直接套 −Rf/R1 × Vin，忽略了 V+ 不在 0 V。'],['+2 V',1,'V− = V+ = 3 V；R1 電流 (4 − 3)/10 k = 0.1 mA，全部流過 Rf，壓降 1 V，所以 Vout = 3 − 1 = 2 V。'],['−1 V',0,'壓降算對了，但輸出是從 V−（3 V）往下掉 1 V，不是從 0 V。'],['+4 V',0,'電流從 Vin 流向輸出，所以 Vout 比 V− 低，不是高。']]},
+  {n:'5',q:'感測器開路電壓 1.0 V，內阻高達 100 kΩ。要放大 5 倍：方案 A 用反相放大器（Rin = 10 kΩ、Rf = 50 kΩ），方案 B 用非反相放大器（Rg = 10 kΩ、Rf = 40 kΩ）。結果是？',o:[['兩個都得到 5 V，只差正負號',0,'反相放大器的輸入阻抗就是 Rin，會從感測器抽電流，內阻上就有壓降。'],['A 成功，B 被 100 kΩ 分掉',0,'B 的訊號進 V+，法則 1：沒有電流就沒有壓降。'],['B 得到 +5 V；A 只剩約 −0.45 V',1,'B 的輸入接 V+，不吃電流，內阻上沒有壓降。A 的 V− 是虛接地，感測器內阻和 Rin 串成 110 kΩ，倍率變成 −50/110。'],['兩個都會被內阻拖垮',0,'只有會抽電流的那一個會被拖垮。']]},
+  {n:'6',q:'GBW = 1 MHz、SR = 0.5 V/µs 的 op-amp 接成 +10 倍非反相放大器，電源 ±12 V。輸入 50 kHz、峰值 0.5 V 的正弦波（期望輸出峰值 5 V）。示波器上最可能看到什麼？（可以到「現實限制」的速度模擬選 LM741 驗證）',o:[['完美的 5 V 正弦波',0,'只檢查了小訊號頻寬。大振幅還得檢查迴轉率。'],['仍是正弦波，只是變小',0,'那是超過頻寬的樣子。迴轉率不足會讓波形變形成三角波。'],['上下被削平',0,'5 V 離 ±12 V 還很遠，沒有撞軌。'],['被拉成三角波，峰值縮到約 2.5 V',1,'頻寬 1 MHz/10 = 100 kHz 夠用，但需要的斜率 2π × 50 kHz × 5 V ≈ 1.57 V/µs，超過 SR 三倍。輸出只能以 0.5 V/µs 爬，峰值約 SR/(4f) = 2.5 V（模擬裡轉角還會被頻寬磨圓一點，讀數略低）。']]}];
+  const box=$('#qz'),st=Q.map(()=>({t:0,d:false}));let first=0,ans=0;
+  box.innerHTML=Q.map((q,i)=>`<article class="q" data-i="${i}"><h3>第 ${q.n} 題</h3><p>${q.q}</p><div class="ops">${q.o.map((o,j)=>`<button type="button" class="op" data-j="${j}">${o[0]}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></article>`).join('');
+  box.onclick=e=>{const b=e.target.closest('.op');if(!b)return;const a=b.closest('.q'),i=+a.dataset.i,s=st[i];if(s.d)return;const o=Q[i].o[+b.dataset.j],fb=a.querySelector('.fb');s.t++;b.classList.add(o[1]?'ok':'no');fb.innerHTML=(o[1]?'<b>答對。</b>':'<b>不對。</b>')+o[2];fb.className='fb '+(o[1]?'ok':'no');
+    if(o[1]){s.d=true;ans++;if(s.t==1)first++;a.classList.add('solved')}T('qz-s',`已完成 ${ans} / ${Q.length} 題，其中 ${first} 題第一次就答對。${ans==Q.length?(first==Q.length?'全部一次答對，你是真的懂。':'回頭看看答錯的那幾題對應哪一節。'):''}`)}}
+
+/* frame loop */
+TK.push(dt=>LABS.forEach(L=>L.tick(dt)));
+let lt=0;const frame=t=>{const dt=lt?Math.min(.05,(t-lt)/1000):0;lt=t;TK.forEach(f=>f(dt));requestAnimationFrame(frame)};requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
